@@ -8,7 +8,10 @@ import time
 from contextlib import closing
 from pathlib import Path
 
-from app import config
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from app import config  # noqa: E402
 
 PREFIX = "ent_master-"
 SUFFIX = ".sqlite3.gz"

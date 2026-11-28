@@ -1,36 +1,24 @@
-# ENT MASTER — Yagona milliy testga tayyorlanish platformasi
+# ENT MASTER
 
-**ENT MASTER** — Qozog‘iston bitiruvchilarini **ENT**ga (Yagona milliy test, qozoqcha — ҰБТ) tayyorlash
-uchun yaratilgan veb-sayt va Telegram-bot. Sayt rasmiy formatdagi to‘liq sinov testini (120 ta topshiriq,
-140 ball, 4 soat), 16 fan bo‘yicha mashqlarni, har bir xatoning tushunarli tahlilini, o‘qituvchi kabinetini
-va ikki tilli interfeysni (rus va qozoq tillari) taqdim etadi.
+| Yorug‘ mavzu | Qorong‘i mavzu |
+|---|---|
+| ![Bosh sahifa — yorug‘](docs/screenshots/01-bosh-sahifa-light.png) | ![Bosh sahifa — qorong‘i](docs/screenshots/01-bosh-sahifa-dark.png) |
 
-Loyiha butunlay **Python standart kutubxonasi, HTML va CSS** asosida yozilgan: hech qanday freymvork,
-tashqi paket yoki JavaScript ishlatilmagan.
+**ENT MASTER** — Qozog‘iston bitiruvchilarini ENTga (Yagona milliy test, ҰБТ) tayyorlash uchun veb-sayt va
+Telegram-bot: rasmiy formatdagi sinov testi, mashqlar, har bir xatoning tahlili va o‘qituvchi kabineti —
+faqat **Python standart kutubxonasi, HTML va CSS** bilan, JavaScript’siz.
+
+| 16 | ~15 000 | 2 | 206 |
+|:---:|:---:|:---:|:---:|
+| fan | savol (rus va qozoq tillarida) | til: rus va qozoq | avtomatik test |
 
 ---
 
-## Skrinshotlar
-
-| Bosh sahifa | Sinov ENT (test jarayoni) |
-|---|---|
-| ![Bosh sahifa](docs/screenshots/01-bosh-sahifa.png) | ![Sinov ENT](docs/screenshots/02-sinov-ent.png) |
-
-| Natija | Xato tahlili |
-|---|---|
-| ![Natija](docs/screenshots/03-natija.png) | ![Xato tahlili](docs/screenshots/04-xato-tahlili.png) |
-
-| O‘qituvchi kabineti | Qozoq tilidagi versiya |
-|---|---|
-| ![O‘qituvchi kabineti](docs/screenshots/05-oqituvchi-kabineti.png) | ![Qozoq tilida](docs/screenshots/06-qozoq-tilida.png) |
-
----
-
-## Imkoniyatlar
+## Imkoniyatlar (rollar bo‘yicha)
 
 ### Mehmon (ro‘yxatdan o‘tmagan foydalanuvchi)
 - ENT tuzilishi bilan tanishadi: 3 ta majburiy fan va tanlanadigan profil fanlar juftligi.
-- Interfeys tilini tanlaydi: **РУС / ҚАЗ** (tanlov cookie’da saqlanadi).
+- Interfeys tilini (**РУС / ҚАЗ**) va mavzuni (**☀ / ☾ / avto**) tanlaydi — tanlov cookie’da saqlanadi.
 - Elektron pochta orqali ro‘yxatdan o‘tadi (6 xonali tasdiqlash kodi bilan) yoki Google orqali kiradi.
 
 ### O‘quvchi
@@ -44,7 +32,7 @@ tashqi paket yoki JavaScript ishlatilmagan.
   zaif mavzulari, urinishlar tarixi.
 - **O‘qituvchi topshiriqlari** kabinetning eng yuqorisida: nima qilish kerak, «N tadan X» progress,
   muddat va topshiriqni darhol boshlash tugmasi.
-- **Bildirishnomalar** (🔔): ariza qabul qilindi yoki rad etildi, yangi topshiriq, muddatga bir kundan
+- **Bildirishnomalar**: ariza qabul qilindi yoki rad etildi, yangi topshiriq, muddatga bir kundan
   kam qoldi. Akkaunt Telegram-botga bog‘langan bo‘lsa, bildirishnoma u yerga ham keladi.
 - **O‘qitish tili** (rus yoki qozoq) — savollar faqat shu tilda beriladi.
 
@@ -71,6 +59,25 @@ tashqi paket yoki JavaScript ishlatilmagan.
 ### Telegram-bot
 - Mashqlar tugmalar orqali, natijalar, saytga bir martalik havola orqali kirish.
 - Bot bog‘langan akkaunt tilida (yoki Telegram ilovasi tilida) gapiradi.
+
+---
+
+## Galereya
+
+| Yorug‘ | Qorong‘i |
+|---|---|
+| **O‘quvchi kabineti** | |
+| ![O‘quvchi kabineti — yorug‘](docs/screenshots/02-kabinet-light.png) | ![O‘quvchi kabineti — qorong‘i](docs/screenshots/02-kabinet-dark.png) |
+| **Sinov ENT (test jarayoni)** | |
+| ![Sinov ENT — yorug‘](docs/screenshots/03-sinov-ent-light.png) | ![Sinov ENT — qorong‘i](docs/screenshots/03-sinov-ent-dark.png) |
+| **Xato tahlili** | |
+| ![Xato tahlili — yorug‘](docs/screenshots/04-xato-tahlili-light.png) | ![Xato tahlili — qorong‘i](docs/screenshots/04-xato-tahlili-dark.png) |
+| **O‘qituvchi kabineti** | |
+| ![O‘qituvchi kabineti — yorug‘](docs/screenshots/05-oqituvchi-kabineti-light.png) | ![O‘qituvchi kabineti — qorong‘i](docs/screenshots/05-oqituvchi-kabineti-dark.png) |
+| **Qozoq tilidagi versiya** | |
+| ![Qozoq tilida — yorug‘](docs/screenshots/06-qozoq-tilida-light.png) | ![Qozoq tilida — qorong‘i](docs/screenshots/06-qozoq-tilida-dark.png) |
+| **Telefonda (375px)** | |
+| ![Telefonda — yorug‘](docs/screenshots/07-telefon-light.png) | ![Telefonda — qorong‘i](docs/screenshots/07-telefon-dark.png) |
 
 ---
 
@@ -102,7 +109,7 @@ manage_admin.py   administrator va o‘qituvchi rollarini berish
 app/
   config.py       ENT formati va barcha sozlamalar
   core/           baza, test logikasi, avtorizatsiya, maktablar, bildirishnomalar
-  web/            HTTP-server, marshrutlar, sahifalar, templates/ va static/
+  web/            HTTP-server, marshrutlar, sahifalar, templates/ va static/ (style.css, fonts/)
   i18n/           ikki tilli interfeys (rus / qozoq)
   generators/     savollar generatorlari
   telegram_bot.py Telegram-bot
@@ -121,6 +128,7 @@ tests/            avtomatik testlar
 | `app/web/views.py` | O‘quvchi sahifalari: kabinet, sinov ENT, mashq, natija, tarix, profil, bildirishnomalar. |
 | `app/web/teacher_views.py` | O‘qituvchi kabineti: arizalar, o‘quvchilar jadvali, kartochka, topshiriqlar, savollar. |
 | `app/web/admin_views.py` | Administrator paneli. |
+| `app/web/static/` | `style.css` — butun dizayn (ikki mavzu, CSS o‘zgaruvchilari) va `fonts/` — Montserrat va Inter (woff2, OFL litsenziyasi bilan). |
 | `app/web/render.py` | `string.Template` asosidagi shablonlar; har bir qiymat HTML-ekranlanadi. |
 | `app/core/ent_logic.py` | Testni yig‘ish (kvotalar, aralashtirish, o‘quvchi tili), baholash, server taymeri. |
 | `app/core/database.py` | Barcha SQL so‘rovlar (faqat parametrlangan), jadvallar va eski bazani yangilash (migratsiya). |
@@ -160,6 +168,35 @@ ENT formati `app/config.py` da kvotalar orqali tasvirlangan — umumiy sonlar qo
 
 ---
 
+## Dizayn tizimi
+
+Butun ko‘rinish bitta `app/web/static/style.css` faylida, ranglar CSS o‘zgaruvchilari orqali.
+Qoida: **3 ta rang + neytral ohanglar**, gradientlarsiz; matn kontrasti ikkala mavzuda ham kamida 4.5:1 (WCAG AA).
+
+| Vazifa | Yorug‘ mavzu | Qorong‘i mavzu |
+|---|---|---|
+| Fon | `#F6F7FB` | `#0A0D24` |
+| Kartochkalar | `#FFFFFF` | `#141A3D` (ikkinchi fon `#1C2350`) |
+| Chegaralar | `#E1E4F0` | `#252C5A` |
+| Matn / xira matn | `#0B1033` / `#4A5175` | `#F2F4FF` / `#A7AECF` |
+| Ko‘k urg‘u (tugmalar, katta bloklar) | `#2B3CFF` (hover `#1F2BD9`) | `#2B3CFF`; ko‘k matn va raqamlar — `#8D97FF` |
+| Sariq (faqat asosiy tugma va kichik urg‘ular, ekranning ≤10%) | `#FFD60A`, ustidagi matn `#0B1033` | `#FFD60A` |
+| Yashil / qizil | faqat «to‘g‘ri / noto‘g‘ri» | faqat «to‘g‘ri / noto‘g‘ri» |
+
+- **Shriftlar**: Montserrat 700/800/900 — sarlavhalar va katta raqamlar, Inter 400/600 — matn. Ikkalasi ham
+  kirill va qozoq harflari bilan, `app/web/static/fonts/` ichida (woff2 + OFL litsenziyasi), `font-display: swap`;
+  tashqi havolalar yo‘q.
+- **Mavzu**: standart holatda «avto» (`prefers-color-scheme`); sarlavhadagi **☀ / ☾ / avto** havolalari
+  (`/theme/light|dark|auto`) cookie qo‘yadi, server `<html>` ga `data-theme` yozadi, CSS esa o‘zgaruvchilarni
+  almashtiradi — JavaScript’siz.
+- **Komponentlar**: yumaloqligi 40px bo‘lgan katta ko‘k blok (aylana bezaklar, sariq stiker, ±2° burilgan
+  kartochkalar), katta ko‘k raqamli statistika kartochkalari, «bento» to‘ri, qizil/yashil plashkali savol tahlili,
+  o‘qituvchilar uchun to‘q blok. Tugmalar 12–16px, kartochkalar 24–28px yumaloqlikda.
+- Test vaqtida — xotirjam ko‘rinish: rang kam, taymer va navigatsiya aniq ko‘rinadi. Reklama test sahifalarida hech qachon chiqmaydi.
+- 375 / 768 / 1280 px kengliklarda tekshirilgan; uzun qozoqcha so‘zlar maketni buzmaydi.
+
+---
+
 ## Xavfsizlik
 
 - **Parollar** faqat xesh ko‘rinishida saqlanadi: PBKDF2-SHA256, har bir foydalanuvchi uchun alohida «tuz».
@@ -169,24 +206,12 @@ ENT formati `app/config.py` da kvotalar orqali tasvirlangan — umumiy sonlar qo
   mehmonda (kirish, ro‘yxatdan o‘tish, parolni tiklash formalari) `HttpOnly` cookie’dagi token.
 - **Parolni tanlab topishdan himoya**: bitta login bo‘yicha 15 daqiqada 10 ta noto‘g‘ri urinishdan so‘ng
   kirish vaqtincha yopiladi; pochta kodini kiritishga 5 ta urinish beriladi, kodni qayta yuborish — daqiqasiga bir marta.
-- **CSP** (Content-Security-Policy) har qanday skriptni va tashqi resurslarni taqiqlaydi; saytda JavaScript yo‘q.
+- **CSP** (Content-Security-Policy) har qanday skriptni va tashqi resurslarni taqiqlaydi (`default-src 'none'`, shriftlar va stillar faqat o‘z saytidan); saytda JavaScript yo‘q.
 - **SQL in’ektsiyalardan himoya**: barcha so‘rovlar faqat parametrlangan.
 - **XSS’dan himoya**: shablonlarga qo‘yiladigan har bir qiymat HTML-ekranlanadi.
 - Kirish huquqlari har bir so‘rovda tekshiriladi: o‘qituvchi faqat o‘z maktabini, o‘quvchi faqat o‘z urinishlarini ko‘radi.
 - Elektron pochta kodlari va Telegram orqali kirish havolalari bir martalik, muddatli; bazada faqat xeshi saqlanadi.
 - Maxfiy kalitlar (Telegram tokeni, SMTP, Google) faqat `.env` faylida — u git’ga tushmaydi.
-
----
-
-## Texnologiyalar
-
-- **Python 3.11+**, faqat standart kutubxona: `http.server`, `sqlite3`, `hashlib`, `hmac`, `secrets`,
-  `string.Template`, `urllib`, `smtplib`, `email`, `contextvars`, `unittest` va boshqalar.
-- **SQLite** — ma’lumotlar bazasi.
-- **HTML + CSS** — interfeys, **JavaScript’siz**. Dizayn qat’iy va sodda: 3 ta rang — och fon `#F8FAFC`,
-  to‘q `#0F172A` (matn, sarlavha) va urg‘u rangi `#2563EB` (tugmalar, havolalar); yashil va qizil faqat
-  «to‘g‘ri / noto‘g‘ri» uchun. 8px to‘r, WCAG AA kontrast, telefonda qulay (375–1280px), qorong‘i mavzu.
-- Freymvorklar ham, `pip install` ham kerak emas.
 
 ---
 
@@ -223,8 +248,8 @@ Doimiy serverga joylash (Ubuntu, systemd, Caddy orqali HTTPS, zaxira nusxalar) �
 ## Testlar
 
 ```bash
-python3 -m unittest            # barcha testlar (200 ga yaqin)
-python3 -m unittest -v tests.test_languages
+python3 -m unittest            # barcha testlar (206 ta)
+python3 -m unittest -v tests.test_theme
 ```
 
 Testlar har birida alohida vaqtinchalik bazadan foydalanadi, haqiqiy serverni ishga tushirib sahifalarni
@@ -232,12 +257,15 @@ Testlar har birida alohida vaqtinchalik bazadan foydalanadi, haqiqiy serverni is
 baholash qoidalari, testni yig‘ish, har bir juftlik va har bir til uchun to‘liq 120 ta topshiriqli test,
 kirish huquqlari (har bir marshrut), CSRF (har bir POST), kirish urinishlari chegarasi, uzun va
 xavfli kiritmalar, vaqt tugagandan keyingi javoblar, ikki marta bosish, bo‘sh savollar banki,
-o‘qituvchi kabineti, bildirishnomalar, qozoqcha sahifalarda ruscha matn
+o‘qituvchi kabineti, bildirishnomalar, mavzu almashtirgich va shriftlar, qozoqcha sahifalarda ruscha matn
 qolmaganligi, qozoqcha tarjimada javoblar, raqamlar va formulalar o‘zgarmaganligi.
 
 ---
 
 ## Кратко на русском
 
-**ENT MASTER** — сайт и Telegram-бот для подготовки к ЕНТ: пробный тест в официальном формате,
-тренировки, разбор ошибок, кабинет учителя, русский и казахский языки — только Python, HTML и CSS.
+**ENT MASTER** — сайт и Telegram-бот для подготовки к ЕНТ: пробный тест в официальном формате (120 заданий,
+140 баллов, 4 часа), тренировки по 16 предметам, разбор каждой ошибки, кабинет учителя, русский и казахский
+языки, светлая и тёмная тема. Только Python (стандартная библиотека), HTML и CSS — без JavaScript и сторонних
+пакетов. Запуск: `python3 seed.py`, затем `python3 run.py` и http://localhost:8000; показ через интернет —
+`python3 run.py --share`. Тесты: `python3 -m unittest`.

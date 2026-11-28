@@ -1,30 +1,41 @@
 <section class="hero">
-  <div class="hero-text">
-    <span class="eyebrow">Подготовка к ЕНТ 2026</span>
-    <h1>Сдай ЕНТ на максимум — тренируйся как на настоящем экзамене</h1>
-    <p class="lead">Пробный ЕНТ в официальном формате, тренировки по 16 предметам
-      и понятный разбор каждой ошибки: что вы ответили, как правильно и почему.</p>
-    <div class="hero-actions">
-      <a class="btn btn-primary btn-lg" href="$cta_href">$cta_label</a>
-      <a class="btn btn-ghost btn-lg" href="#structure">Как устроен ЕНТ</a>
+  <span class="hero-rings" aria-hidden="true"></span>
+  <div class="hero-inner">
+    <div class="hero-text">
+      <span class="sticker">ЕНТ 2026 · ҚАЗ / РУС</span>
+      <h1>Тренируйся сегодня.<br><span class="hl">Сдавай уверенно.</span></h1>
+      <p class="hero-lead">Пробный ЕНТ в официальном формате, $subjects_count предметов и разбор каждой ошибки.
+        Бесплатно и на твоём языке.</p>
+      <div class="hero-actions">
+        <a class="btn btn-cta btn-xl" href="$cta_href">$cta_label →</a>
+        <a class="btn btn-white btn-xl" href="/practice">Тренировка</a>
+      </div>
+      <ul class="hero-badges">
+        <li>Бесплатно</li>
+        <li>Без рекламы во время теста</li>
+        <li>Объяснение к каждому заданию</li>
+      </ul>
     </div>
-    <ul class="hero-badges">
-      <li>Бесплатно</li>
-      <li>Без рекламы</li>
-      <li>Объяснение к каждому заданию</li>
-    </ul>
-  </div>
-  <div class="hero-card">
-    <p class="hero-card-label">Максимальный балл</p>
-    <p class="hero-score">$max_score</p>
-    <ul class="hero-list">
-      <li><span>Заданий</span><strong>$total_questions</strong></li>
-      <li><span>Время</span><strong>$duration_hours часа</strong></li>
-      <li><span>Предметов</span><strong>$subjects_count</strong></li>
-      <li><span>Профильных пар</span><strong>$pairs_count</strong></li>
-    </ul>
+    <div class="hero-side">
+      <div class="float-card tilt-right">
+        <p class="float-label">Пример результата</p>
+        <p class="float-score">113<span> / $max_score</span></p>
+        <progress max="$max_score" value="113">81%</progress>
+      </div>
+      <div class="plan-card tilt-left">
+        <p class="plan-label">Первая тренировка</p>
+        <p class="plan-text">$practice_count вопросов · ответ и объяснение сразу</p>
+      </div>
+    </div>
   </div>
 </section>
+
+<ul class="big-stats">
+  <li><strong>$total_questions</strong><span>заданий</span></li>
+  <li><strong>$max_score</strong><span>баллов максимум</span></li>
+  <li><strong>$duration_hours ч</strong><span>на весь тест</span></li>
+  <li class="big-stat-dark"><strong>$subjects_count</strong><span>предметов</span></li>
+</ul>
 
 $ad
 
@@ -34,15 +45,34 @@ $ad
     <h2>Как устроен ЕНТ</h2>
     <p class="muted">5 предметов: 3 обязательных у всех и 2 профильных, которые вы выбираете парой.</p>
   </div>
-  <ul class="big-stats">
-    <li><strong>3 + 2</strong><span>обязательных + профильная пара</span></li>
-    <li><strong>$total_questions</strong><span>заданий</span></li>
-    <li><strong>$max_score</strong><span>баллов максимум</span></li>
-    <li><strong>$duration_hours ч</strong><span>на весь тест</span></li>
-  </ul>
   <div class="exam-grid">
     $compulsory_cards
     $profile_cards
+  </div>
+</section>
+
+<section class="section bento">
+  <div class="bento-head">
+    <h2>Ошибся — разберём. Понял — балл твой.</h2>
+    <p class="muted">Твой ответ, верный ответ и объяснение к каждому заданию.</p>
+  </div>
+  <div class="card bento-wide demo-question">
+    <p class="demo-meta">Математика · 14 из 40</p>
+    <p class="demo-q">2 + 3 · 4 = ?</p>
+    <ul class="demo-options">
+      <li class="demo-bad">A) 20 — твой ответ</li>
+      <li class="demo-ok">B) 14 — верно</li>
+      <li>C) 24</li>
+      <li>D) 10</li>
+    </ul>
+    <p class="muted">Сначала умножение: 3 · 4 = 12, потом 2 + 12 = 14.</p>
+  </div>
+  <div class="bento-blue">
+    <p class="bento-title">Слабые темы видишь ты — и твой учитель</p>
+    <ul class="weak-demo">
+      <li><span>Тригонометрия</span><b>42%</b></li>
+      <li><span>Оптика</span><b>51%</b></li>
+    </ul>
   </div>
 </section>
 
@@ -89,8 +119,10 @@ $ad
   </div>
 </section>
 
-<section class="cta-band">
-  <h2>Готовы проверить себя?</h2>
-  <p>Регистрация занимает минуту. Первая тренировка — 10 вопросов.</p>
-  <a class="btn btn-light btn-lg" href="$cta_href">$cta_label →</a>
+<section class="teacher-band" id="teachers">
+  <div>
+    <h2>Учителям — весь класс в одной таблице</h2>
+    <p>Кто занимался сегодня, у кого растёт балл, кому нужна помощь. Задания со сроком и уведомления в Telegram.</p>
+  </div>
+  <a class="btn btn-cta btn-xl" href="$teacher_href">Кабинет учителя</a>
 </section>

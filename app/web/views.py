@@ -15,6 +15,13 @@ from app.web.render import SafeHTML, fragment, join, render
 from app.web.http import Request, Response, html_response, redirect
 from app.i18n import t
 
+THEME_COOKIE = "ent_theme"
+THEME_AUTO = "auto"
+THEMES = ("light", "dark", THEME_AUTO)
+THEME_SCHEMES = {"light": "light", "dark": "dark", THEME_AUTO: "light dark"}
+THEME_LINKS = (("light", "☀", "Светлая тема"), ("dark", "☾", "Тёмная тема"),
+               (THEME_AUTO, "Авто", "Как в системе"))
+
 MESSAGES: dict[str, tuple[str, str]] = {
     "code_sent": ("success", "Мы отправили 6-значный код на вашу почту. Проверьте и папку «Спам»."),
     "verify_needed": (
@@ -189,21 +196,17 @@ def _bell(request: Request) -> SafeHTML:
 
 def _nav(request: Request) -> SafeHTML:
     if request.user is None:
-        return fragment('<a href="/login">Войти</a>'
-            '<a class="btn btn-primary btn-sm" href="/register">Регистрация</a>')
-    logout = fragment(
-        '<form method="post" action="/logout" class="nav-form">$csrf'
-        '<button type="submit" class="btn btn-ghost btn-sm">Выйти</button></form>',
-        csrf=_csrf_field(request),
-    )
+        return fragment('<a href="/#structure">Формат ЕНТ</a>'
+            '<a href="/#teachers">Учителям</a>'
+            '<a href="/register">Регистрация</a>')
     if request.user.is_teacher:
         return fragment(
             '<a href="/teacher">Ученики</a>'
             '<a href="/teacher/assignments">Задания</a>'
             '<a href="/teacher/questions">Мои вопросы</a>'
             "$bell"
-            '<a href="/profile">Профиль</a>$logout',
-            bell=_bell(request), logout=logout,
+            '<a href="/profile">Профиль</a>',
+            bell=_bell(request),
         )
     return fragment(
         '<a href="/dashboard">Кабинет</a>'
@@ -212,10 +215,19 @@ def _nav(request: Request) -> SafeHTML:
         '<a href="/history">История</a>'
         "$bell"
         '<a href="/profile">Профиль</a>'
-        "$admin$logout",
+        "$admin",
         bell=_bell(request),
         admin=(fragment('<a class="nav-admin" href="/admin">Админка</a>') if request.user.is_admin else SafeHTML("")),
-        logout=logout,
+    )
+
+
+def _account(request: Request) -> SafeHTML:
+    if request.user is None:
+        return fragment('<a class="btn btn-dark btn-sm" href="/login">Войти</a>')
+    return fragment(
+        '<form method="post" action="/logout" class="nav-form">$csrf'
+        '<button type="submit" class="btn btn-ghost btn-sm">Выйти</button></form>',
+        csrf=_csrf_field(request),
     )
 
 
@@ -243,14 +255,46 @@ def _language_switch(request: Request) -> SafeHTML:
     current = i18n.get_language()
     back = quote(_current_url(request), safe="")
     return fragment(
-        '<nav class="lang-switch" aria-label="Тіл / Язык">$links</nav>',
+        '<nav class="pill lang-switch" aria-label="Тіл / Язык">$links</nav>',
         links=join(
-            fragment('<a class="lang$cls" href="/lang/$code?next=$back" hreflang="$code" lang="$code">$label</a>',
-                     cls=" lang-active" if code == current else "", code=code, back=SafeHTML(back),
+            fragment('<a class="pill-item lang$cls" href="/lang/$code?next=$back" hreflang="$code" lang="$code">$label</a>',
+                     cls=" pill-active lang-active" if code == current else "", code=code, back=SafeHTML(back),
                      label=i18n.SWITCH_LABELS[code])
             for code in i18n.LANGUAGES
         ),
     )
+
+
+def request_theme(request: Request) -> str:
+    """Тема оформления из cookie: light, dark или auto (как в системе)."""
+    chosen = request.cookies.get(THEME_COOKIE, "")
+    return chosen if chosen in THEMES else THEME_AUTO
+
+
+def _theme_cookie(theme: str) -> str:
+    return (f"{THEME_COOKIE}={theme}; Path=/; Max-Age={i18n.COOKIE_MAX_AGE}; SameSite=Lax"
+            + ("; Secure" if config.COOKIE_SECURE else ""))
+
+
+def _theme_switch(request: Request, current: str) -> SafeHTML:
+    back = quote(_current_url(request), safe="")
+    return fragment(
+        '<nav class="pill theme-switch" aria-label="Тема оформления">$links</nav>',
+        links=join(
+            fragment('<a class="pill-item$cls" href="/theme/$code?next=$back" title="$label" '
+                     'aria-label="$label">$mark</a>',
+                     cls=" pill-active" if code == current else "", code=code, back=SafeHTML(back),
+                     label=t(label), mark=t(mark))
+            for code, mark, label in THEME_LINKS
+        ),
+    )
+
+
+def switch_theme(request: Request, code: str) -> Response:
+    """GET /theme/<код> — светлая, тёмная или как в системе (cookie на год)."""
+    if code not in THEMES:
+        return not_found(request)
+    return redirect(_safe_next(request.query_value("next") or "/"), cookies=[_theme_cookie(code)])
 
 
 def language_options(selected: str) -> SafeHTML:
@@ -278,8 +322,11 @@ def page(
             if message:
                 notice = _notice(message[0], t(message[1]))
     request = request if request is not None else Request("GET", "/")
-    body = render("base.html", title=title, nav=_nav(request), notice=notice, content=content,
-                  html_lang=i18n.get_language(), lang_switch=_language_switch(request))
+    theme = request_theme(request)
+    body = render("base.html", title=title, nav=_nav(request), account=_account(request), notice=notice,
+                  content=content, html_lang=i18n.get_language(), lang_switch=_language_switch(request),
+                  theme_switch=_theme_switch(request, theme), color_scheme=THEME_SCHEMES[theme],
+                  theme_attr=SafeHTML("" if theme == THEME_AUTO else f' data-theme="{theme}"'))
     return html_response(body, status)
 
 
@@ -403,6 +450,8 @@ def landing(request: Request) -> Response:
         subjects_count=len(config.SUBJECTS),
         profile_questions=profile.question_count,
         profile_score=profile.max_score,
+        practice_count=config.PRACTICE_QUESTION_COUNT,
+        teacher_href="/teacher" if logged_in and request.user.is_teacher else "/login",
         ad=ads.banner_block("landing", request.user),
     )
     return page(request, t("Подготовка к ЕНТ"), content)
@@ -912,7 +961,8 @@ def dashboard(request: Request) -> Response:
         recent=recent,
         total_questions=config.MOCK_TOTAL_QUESTIONS,
         duration_hours=config.MOCK_DURATION_MINUTES // 60,
-        practice_count=config.PRACTICE_QUESTION_COUNT,
+        plan_text=(t("Тренировка: {subject} · {n} вопросов", subject=weak[0].name, n=config.PRACTICE_QUESTION_COUNT)
+                   if weak else t("Тренировка · {n} вопросов", n=config.PRACTICE_QUESTION_COUNT)),
         ad=ads.banner_block("dashboard", request.user),
     )
     return page(request, t("Личный кабинет"), content)

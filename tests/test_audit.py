@@ -171,7 +171,7 @@ class AuditTests(ServerCase):
     def test_access_rules_for_every_route(self) -> None:
         """Гость попадает на вход, ученик не открывает админку и кабинет учителя."""
         public = {"/", "/register", "/login", "/verify", "/forgot", "/reset", "/auth/google",
-                  "/auth/google/callback", "/tg/login", "/lang/<code>", "/ad/<int:banner_id>",
+                  "/auth/google/callback", "/tg/login", "/lang/<code>", "/theme/<code>", "/ad/<int:banner_id>",
                   "/ad/<int:banner_id>/image"}
         guest = Browser(self.base_url, follow_redirects=False)
         student = self.student()

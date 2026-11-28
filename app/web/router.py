@@ -45,6 +45,7 @@ ROUTES: list[tuple[str, str, View]] = [
     ("GET", "/profile", views.profile),
     ("POST", "/profile/school", views.profile_school),
     ("GET", "/lang/<code>", views.switch_language),
+    ("GET", "/theme/<code>", views.switch_theme),
     ("POST", "/profile/language", views.profile_language),
     ("GET", "/notifications", views.notifications_page),
     ("POST", "/notifications/read", views.notifications_read),

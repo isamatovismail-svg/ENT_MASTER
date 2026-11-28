@@ -26,11 +26,13 @@ SECURITY_HEADERS = (
     ("Referrer-Policy", "same-origin"),
     (
         "Content-Security-Policy",
-        "default-src 'none'; style-src 'self'; img-src 'self' data:; "
+        "default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; "
         "form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
     ),
 )
 
+
+STATIC_TYPES = {".woff2": "font/woff2", ".css": "text/css"}
 
 TLS_HANDSHAKE_BYTE = 0x16
 TLS_WARNING_INTERVAL_SECONDS = 60
@@ -98,13 +100,14 @@ def serve_static(relative_path: str) -> Response:
     file_path = (static_root / relative_path).resolve()
     if not file_path.is_relative_to(static_root) or not file_path.is_file():
         return Response(status=404, body=b"Not found", content_type="text/plain; charset=utf-8")
-    content_type = mimetypes.guess_type(file_path.name)[0] or "application/octet-stream"
+    content_type = (STATIC_TYPES.get(file_path.suffix) or mimetypes.guess_type(file_path.name)[0]
+                    or "application/octet-stream")
     if content_type.startswith("text/"):
         content_type += "; charset=utf-8"
     return Response(
         body=file_path.read_bytes(),
         content_type=content_type,
-        headers=[("Cache-Control", "no-cache")],
+        headers=[("Cache-Control", "public, max-age=604800" if file_path.suffix == ".woff2" else "no-cache")],
     )
 
 
