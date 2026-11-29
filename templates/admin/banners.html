@@ -1,0 +1,26 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Админка — Реклама{% endblock %}
+
+{% block admin %}
+<section class="page-head admin-head"><div><span class="eyebrow">Монетизация</span>
+  <h1>Рекламные баннеры</h1>
+  <p class="muted">Свои баннеры без JavaScript: картинка и ссылка. Показы считаются при выводе баннера, клики — при переходе. На страницах теста реклама не показывается.</p></div>
+  <a class="btn btn-primary" href="{% url 'admin_banner_new' %}">＋ Добавить баннер</a></section>
+
+{% if rows %}
+<div class="table-wrap"><table class="table"><thead><tr><th></th><th>Баннер</th>
+  <th>Места показа</th><th>Сроки</th><th>Статус</th><th>Показы</th><th>Клики</th><th>CTR</th><th></th></tr></thead><tbody>
+  {% for item in rows %}
+  <tr><td><img class="ad-thumb" src="{% url 'ad_image' item.row.id %}" alt="{{ item.row.title }}"></td>
+    <td><strong>{{ item.row.title }}</strong><br><a class="link small" href="{{ item.row.link_url }}" rel="noopener">{{ item.row.link_url }}</a></td>
+    <td>{{ item.places }}</td><td>{{ item.row.starts_on }} — {{ item.row.ends_on }}</td>
+    <td><span class="badge {{ item.badge }}">{{ item.status }}</span></td>
+    <td>{{ item.row.impressions }}</td><td>{{ item.row.clicks }}</td><td>{{ item.ctr }}</td>
+    <td><a class="link" href="{% url 'admin_banner_edit' item.row.id %}">Изменить →</a></td></tr>
+  {% endfor %}
+</tbody></table></div>
+{% else %}
+<div class="card empty">Баннеров пока нет.</div>
+{% endif %}
+{% endblock %}

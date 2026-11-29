@@ -1,0 +1,5 @@
+<div class="timer{% if timer.low %} timer-low{% endif %}">
+  <div class="timer-row"><span>Осталось времени</span><strong>{{ timer.left }}</strong></div>
+  <progress max="{{ timer.total }}" value="{{ timer.used }}"></progress>
+  <p class="timer-hint">Время считает сервер и обновляется при каждом переходе. Тест завершится автоматически в {{ timer.end }}.</p>
+</div>

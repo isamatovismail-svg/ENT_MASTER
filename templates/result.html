@@ -1,0 +1,20 @@
+{% extends "base/base.html" %}
+
+{% block title %}Результат{% endblock %}
+
+{% block content %}
+{% include "parts/result.html" %}
+
+<div class="hero-actions">
+  <a class="btn btn-primary" href="{% url 'dashboard' %}">В кабинет</a>
+  {% if is_mock %}
+  <a class="btn btn-secondary" href="{% url 'mock' %}">Новый пробный ЕНТ</a>
+  {% else %}
+  <form method="post" action="{% url 'start_practice' %}">{% csrf_token %}
+    <input type="hidden" name="subject" value="{{ attempt.subjects.0 }}">
+    <button type="submit" class="btn btn-secondary">Ещё 10 вопросов</button></form>
+  {% endif %}
+  <a class="btn btn-ghost" href="{% url 'history' %}">История попыток</a>
+</div>
+{% include "parts/ad.html" %}
+{% endblock %}

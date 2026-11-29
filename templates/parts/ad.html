@@ -1,0 +1,1 @@
+{% if ad %}<aside class="ad-banner" aria-label="Реклама"><a href="{% url 'ad_click' ad.id %}" rel="sponsored noopener" target="_blank"><img src="{% url 'ad_image' ad.id %}" alt="{{ ad.title }}"></a><small class="ad-label">Реклама</small></aside>{% endif %}

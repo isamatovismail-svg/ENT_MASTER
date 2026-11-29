@@ -59,24 +59,14 @@ BACKUP_KEEP=14
 
 # TELEGRAM_BOT_TOKEN=
 # ADMIN_TELEGRAM_CHAT_ID=
-
-# SMTP_HOST=smtp.gmail.com
-# SMTP_PORT=465
-# SMTP_USER=
-# SMTP_PASSWORD=
-# MAIL_FROM=
-
-# GOOGLE_CLIENT_ID=
-# GOOGLE_CLIENT_SECRET=
-# GOOGLE_REDIRECT_URI=https://$DOMAIN/auth/google/callback
 ENV
-  echo "Создан $ENV_FILE — впишите в него ключи SMTP, бота и Google."
+  echo "Создан $ENV_FILE — впишите в него токен бота."
 fi
 chown "$APP_USER:$APP_USER" "$ENV_FILE"
 chmod 600 "$ENV_FILE"
 
 echo "== 5. Банк вопросов"
-sudo -u "$APP_USER" python3 "$APP_DIR/seed.py"
+sudo -u "$APP_USER" python3 "$APP_DIR/run.py" seed
 
 echo "== 6. Службы systemd"
 cp "$APP_DIR"/server/systemd/ent-master-* /etc/systemd/system/
@@ -101,4 +91,4 @@ echo "  systemctl status ent-master-site        — состояние сайт�
 echo "  journalctl -u ent-master-site -f        — журнал сайта"
 echo "  systemctl list-timers 'ent-master-*'   — когда следующая копия и проверка сайта"
 echo "  cd $APP_DIR && sudo -u $APP_USER python3 -m server.notify test — пробное оповещение в Telegram"
-echo "Назначить администратора: sudo -u $APP_USER python3 $APP_DIR/manage_admin.py <почта>"
+echo "Назначить администратора: sudo -u $APP_USER python3 $APP_DIR/run.py admin <телефон или почта>"

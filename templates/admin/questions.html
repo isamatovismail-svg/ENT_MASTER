@@ -1,0 +1,48 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Админка — Вопросы{% endblock %}
+
+{% block admin %}
+<section class="page-head admin-head">
+  <div>
+    <span class="eyebrow">Банк вопросов</span>
+    <h1>Вопросы</h1>
+    <p class="muted">Найдено: {{ count }}. Новые и изменённые вопросы сразу участвуют в случайной выборке тестов.</p>
+  </div>
+  <a class="btn btn-primary" href="/admin/questions/new?{{ new_query }}">＋ Добавить вопрос</a>
+</section>
+
+<form method="get" action="{% url 'admin_questions' %}" class="card filter-bar">
+  <label class="field"><span>Предмет</span><select name="subject">
+    <option value="">Все предметы</option>
+    {% for info in subjects %}<option value="{{ info.code }}"{% if info.code == subject %} selected{% endif %}>{{ info.name }}</option>{% endfor %}
+  </select></label>
+  <label class="field filter-search"><span>Поиск по тексту</span>
+    <input type="search" name="q" value="{{ search }}" maxlength="200" placeholder="например, производная"></label>
+  <button type="submit" class="btn btn-secondary">Найти</button>
+</form>
+
+{% if shown %}
+<div class="table-wrap"><table class="table admin-table"><thead><tr>
+  <th>№</th><th>Предмет</th><th>Тип</th><th>Вопрос</th><th>В попытках</th><th></th></tr></thead><tbody>
+  {% for item in shown %}
+  <tr><td class="muted">#{{ item.question.id }}</td>
+    <td><span class="subject-link"><span class="subj-icon" data-mark="{{ item.question.subject|mark }}" aria-hidden="true"></span> {{ item.question.subject|subject }}</span></td>
+    <td><span class="tag">{{ item.type }}</span></td>
+    <td class="q-cell">{{ item.short }}</td><td>{{ item.question.used }}</td>
+    <td class="row-actions"><a class="btn btn-secondary btn-sm" href="{% url 'admin_question_edit' item.question.id %}">Изменить</a>
+      <a class="btn btn-ghost btn-sm" href="{% url 'admin_question_delete' item.question.id %}">Удалить</a></td></tr>
+  {% endfor %}
+</tbody></table></div>
+{% else %}
+<div class="card empty">Ничего не найдено. Измените фильтр или поиск.</div>
+{% endif %}
+
+{% if pages > 1 %}
+<nav class="pager" aria-label="Страницы">
+  {% if previous_url %}<a class="btn btn-ghost btn-sm" href="{{ previous_url }}">← Назад</a>{% endif %}
+  <span>Страница {{ page }} из {{ pages }}</span>
+  {% if next_url %}<a class="btn btn-ghost btn-sm" href="{{ next_url }}">Далее →</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

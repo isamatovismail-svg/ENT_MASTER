@@ -1,5 +1,3 @@
-"""Оповещения главному администратору в Telegram (вызываются systemd на сервере)."""
-
 import logging
 import os
 import sys
@@ -17,8 +15,7 @@ USAGE = """\
 """
 
 
-def main(argv: list[str]) -> int:
-    """Разбирает аргументы и отправляет нужное оповещение."""
+def main(argv):
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     command = argv[0] if argv else ""
     if command == "test":

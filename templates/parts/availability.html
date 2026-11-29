@@ -1,0 +1,1 @@
+<li><span class="subj-icon" data-mark="{{ row.code|mark }}" aria-hidden="true"></span><span>{{ row.name }}</span><span class="badge badge-{% if row.have >= row.need %}ok{% else %}warn{% endif %}">{{ row.have }} из {{ row.need }}</span></li>

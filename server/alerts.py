@@ -1,17 +1,13 @@
-"""Оповещения главному администратору в Telegram: сбои сайта и бота, резервные копии базы."""
-
 import json
 import logging
 import socket
 import time
 import urllib.error
 import urllib.request
-from pathlib import Path
-from typing import Any, Protocol
 
-from app import config
-from app.core import database
-from app.telegram_bot import TelegramAPI, TelegramError
+from root import settings
+from apps import models
+from apps.telegram_bot import TelegramAPI, TelegramError
 
 logger = logging.getLogger(__name__)
 
@@ -23,38 +19,26 @@ SERVICE_NAMES = {
 HEALTH_FAILURES_TO_ALERT = 2
 
 
-class Sender(Protocol):
-    """То, что умеет отправлять сообщения и файлы (TelegramAPI или заглушка в тестах)."""
-
-    def call(self, method: str, **params: Any) -> Any:
-        """Метод Bot API."""
-
-    def send_document(self, chat_id: int, filename: str, data: bytes, caption: str = "") -> Any:
-        """Отправка файла."""
-
-
-def recipients() -> list[int]:
-    """Кому отправлять: chat id из .env или привязанные к Telegram главные администраторы."""
-    if config.ADMIN_TELEGRAM_CHAT_IDS:
-        return list(config.ADMIN_TELEGRAM_CHAT_IDS)
+def recipients():
+    if settings.ADMIN_TELEGRAM_CHAT_IDS:
+        return list(settings.ADMIN_TELEGRAM_CHAT_IDS)
     try:
-        return database.admin_telegram_ids()
+        return models.admin_telegram_ids()
     except Exception:
         logger.exception("Не удалось прочитать администраторов из базы")
         return []
 
 
-def _api(api: Sender | None) -> Sender | None:
+def _api(api):
     if api is not None:
         return api
-    if not config.TELEGRAM_BOT_TOKEN:
+    if not settings.TELEGRAM_BOT_TOKEN:
         logger.warning("Оповещение не отправлено: в .env нет TELEGRAM_BOT_TOKEN")
         return None
-    return TelegramAPI(config.TELEGRAM_BOT_TOKEN)
+    return TelegramAPI(settings.TELEGRAM_BOT_TOKEN)
 
 
-def send(text: str, api: Sender | None = None) -> int:
-    """Отправляет сообщение всем получателям. Возвращает, скольким удалось отправить."""
+def send(text, api=None):
     client = _api(api)
     chats = recipients()
     if client is None or not chats:
@@ -72,7 +56,7 @@ def send(text: str, api: Sender | None = None) -> int:
     return sent
 
 
-def _load_state(path: Path) -> dict:
+def _load_state(path):
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
         return data if isinstance(data, dict) else {}
@@ -80,7 +64,7 @@ def _load_state(path: Path) -> dict:
         return {}
 
 
-def _save_state(path: Path, state: dict) -> None:
+def _save_state(path, state):
     try:
         tmp = path.with_suffix(".tmp")
         tmp.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
@@ -89,14 +73,13 @@ def _save_state(path: Path, state: dict) -> None:
         logger.exception("Не удалось сохранить состояние оповещений")
 
 
-def send_once(key: str, text: str, api: Sender | None = None, now: float | None = None,
-              state_path: Path | None = None) -> bool:
-    """Отправляет оповещение, если такое же (key) не отправлялось последние ALERT_COOLDOWN_SECONDS."""
+def send_once(key, text, api=None, now=None,
+              state_path=None):
     now = time.time() if now is None else now
-    path = state_path or config.ALERT_STATE_PATH
+    path = state_path or settings.ALERT_STATE_PATH
     state = _load_state(path)
     entry = state.get(key, {})
-    if now - entry.get("sent_at", 0) < config.ALERT_COOLDOWN_SECONDS:
+    if now - entry.get("sent_at", 0) < settings.ALERT_COOLDOWN_SECONDS:
         entry["suppressed"] = entry.get("suppressed", 0) + 1
         state[key] = entry
         _save_state(path, state)
@@ -111,18 +94,17 @@ def send_once(key: str, text: str, api: Sender | None = None, now: float | None 
     return True
 
 
-def _host() -> str:
+def _host():
     return socket.gethostname()
 
 
-def _when(now: float | None = None) -> str:
+def _when(now=None):
     return time.strftime("%d.%m.%Y %H:%M:%S", time.localtime(now))
 
 
-def service_stopped(unit: str, result: str, exit_code: str = "", exit_status: str = "",
-                    api: Sender | None = None, now: float | None = None,
-                    state_path: Path | None = None) -> bool:
-    """Служба остановилась (ExecStopPost). Обычная остановка (result=success) — без сообщения."""
+def service_stopped(unit, result, exit_code="", exit_status="",
+                    api=None, now=None,
+                    state_path=None):
     if result in ("", "success"):
         return False
     name = SERVICE_NAMES.get(unit, unit)
@@ -135,9 +117,8 @@ def service_stopped(unit: str, result: str, exit_code: str = "", exit_status: st
     return send_once(f"stopped:{unit}", text, api, now, state_path)
 
 
-def service_failed(unit: str, api: Sender | None = None, now: float | None = None,
-                   state_path: Path | None = None) -> bool:
-    """Служба окончательно остановлена systemd (OnFailure): перезапуски не помогли."""
+def service_failed(unit, api=None, now=None,
+                   state_path=None):
     name = SERVICE_NAMES.get(unit, unit)
     text = (f"❌ ENT MASTER: {name} не работает — systemd перестал перезапускать службу.\n"
             f"Сервер: {_host()}, {_when(now)}.\n"
@@ -146,9 +127,8 @@ def service_failed(unit: str, api: Sender | None = None, now: float | None = Non
     return send_once(f"failed:{unit}", text, api, now, state_path)
 
 
-def check_site(url: str | None = None, timeout: float = 10) -> str:
-    """Пустая строка — сайт отвечает, иначе описание проблемы."""
-    url = url or config.HEALTHCHECK_URL
+def check_site(url=None, timeout=10):
+    url = url or settings.HEALTHCHECK_URL
     try:
         with urllib.request.urlopen(url, timeout=timeout) as response:
             if response.status != 200:
@@ -160,10 +140,9 @@ def check_site(url: str | None = None, timeout: float = 10) -> str:
     return ""
 
 
-def healthcheck(url: str | None = None, api: Sender | None = None, now: float | None = None,
-                state_path: Path | None = None) -> str:
-    """Проверяет сайт; сообщает о сбое после нескольких неудач подряд и о восстановлении."""
-    path = state_path or config.ALERT_STATE_PATH
+def healthcheck(url=None, api=None, now=None,
+                state_path=None):
+    path = state_path or settings.ALERT_STATE_PATH
     problem = check_site(url)
     state = _load_state(path)
     health = state.get("health", {"failures": 0, "alerted": False})
@@ -186,8 +165,7 @@ def healthcheck(url: str | None = None, api: Sender | None = None, now: float | 
     return "down"
 
 
-def send_backup(path: Path, api: Sender | None = None) -> int:
-    """Отправляет файл резервной копии получателям. Возвращает, скольким удалось."""
+def send_backup(path, api=None):
     client = _api(api)
     chats = recipients()
     if client is None or not chats:
@@ -196,7 +174,7 @@ def send_backup(path: Path, api: Sender | None = None) -> int:
     size = path.stat().st_size
     caption = (f"🗄 ENT MASTER: резервная копия базы {path.name} ({size // 1024} КБ). "
                "Восстановление: gunzip -c файл.gz > ent_master.sqlite3")
-    if size > config.TELEGRAM_FILE_LIMIT_BYTES:
+    if size > settings.TELEGRAM_FILE_LIMIT_BYTES:
         return send(f"⚠️ ENT MASTER: копия {path.name} ({size // (1024 * 1024)} МБ) больше 50 МБ — "
                     "Telegram её не примет. Заберите копию с сервера вручную.", client)
     data = path.read_bytes()

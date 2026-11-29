@@ -1,0 +1,40 @@
+{% extends "base/base.html" %}
+
+{% block title %}Вход через Telegram{% endblock %}
+
+{% block content %}
+<section class="auth">
+  <div class="card auth-card">
+    <h1>Вход через Telegram</h1>
+    <p class="muted">Вы пришли по ссылке из бота ENT MASTER как <strong>{{ info.telegram_name }}</strong>.
+      После входа результаты тренировок в боте и на сайте будут в одном аккаунте.</p>
+    {% if linked %}
+    <p>Этот Telegram привязан к аккаунту <strong>{{ linked.name }}</strong>.</p>
+    <form method="post" action="{% url 'telegram_login' %}">{% csrf_token %}<input type="hidden" name="token" value="{{ token }}">
+      <button type="submit" name="action" value="login" class="btn btn-primary btn-block btn-lg">Войти</button></form>
+    {% else %}
+    <form method="post" action="{% url 'telegram_login' %}" class="tg-option">{% csrf_token %}<input type="hidden" name="token" value="{{ token }}">
+      <button type="submit" name="action" value="new" class="btn btn-primary btn-block btn-lg">Создать аккаунт и войти</button>
+      <p class="muted small">Новый аккаунт, вход в него — через бота.</p></form>
+    {% endif %}
+    {% if can_link_current %}
+    <form method="post" action="{% url 'telegram_login' %}" class="tg-option">{% csrf_token %}<input type="hidden" name="token" value="{{ token }}">
+      <button type="submit" name="action" value="current" class="btn btn-secondary btn-block">Привязать к моему аккаунту «{{ user.name }}»</button></form>
+    {% endif %}
+    <div class="divider"><span>{% if linked %}привязать к другому аккаунту?{% else %}уже есть аккаунт на сайте?{% endif %}</span></div>
+    {% include "parts/errors.html" %}
+    <form method="post" action="{% url 'telegram_login' %}" class="form" novalidate>{% csrf_token %}
+      <input type="hidden" name="token" value="{{ token }}">
+      <label class="field">
+        <span>Телефон или почта</span>
+        <input type="text" name="login" value="{{ login }}" maxlength="254" autocomplete="username" required>
+      </label>
+      <label class="field">
+        <span>Пароль</span>
+        <input type="password" name="password" autocomplete="current-password" required>
+      </label>
+      <button type="submit" name="action" value="link" class="btn btn-secondary btn-block">Привязать и войти</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

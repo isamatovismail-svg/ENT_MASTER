@@ -1,0 +1,35 @@
+{% extends "base/base.html" %}
+
+{% block title %}Завершить тест?{% endblock %}
+
+{% block content %}
+<section class="confirm">
+  <div class="card confirm-card">
+    <span class="eyebrow">Пробный ЕНТ</span>
+    <h1>Завершить тест?</h1>
+    {% include "parts/timer.html" %}
+    {% if unanswered %}
+    <div class="notice notice-warning">Без ответа осталось заданий: {{ unanswered }}. После завершения изменить ответы будет нельзя.</div>
+    {% else %}
+    <div class="notice notice-success">Вы ответили на все задания.</div>
+    {% endif %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Предмет</th><th>Отвечено</th></tr></thead>
+        <tbody>
+          {% for row in rows %}
+          <tr><td><a class="subject-link" href="{% url 'section' attempt.id row.code %}"><span class="subj-icon" data-mark="{{ row.code|mark }}" aria-hidden="true"></span> {{ row.code|subject }}</a></td><td>{{ row.answered }} из {{ row.total }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="confirm-actions">
+      <a class="btn btn-ghost" href="{{ back_url }}">← Вернуться к тесту</a>
+      <form method="post" action="{% url 'finish' attempt.id %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Да, завершить тест</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Админка — Разбор попытки{% endblock %}
+
+{% block admin %}
+{% include "parts/result.html" %}
+<div class="hero-actions"><a class="btn btn-primary" href="{% url 'admin_user' person.id %}">← К пользователю {{ person.name }}</a></div>
+{% endblock %}

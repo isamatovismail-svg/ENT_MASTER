@@ -1,0 +1,39 @@
+{% extends "base/base.html" %}
+
+{% block title %}Профиль{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <span class="eyebrow">Профиль</span>
+  <h1>{{ user.name }}</h1>
+  <p class="muted">{{ user.login }}</p>
+</section>
+
+<section class="card">
+  <h2>Язык обучения</h2>
+  <p class="muted">Язык интерфейса, вопросов тестов и сообщений бота.</p>
+  <form method="post" action="{% url 'profile_language' %}" class="inline-form">
+    {% csrf_token %}
+    <div class="check-row">
+      {% for choice in languages %}<label class="check"><input type="radio" name="language" value="{{ choice.code }}"{% if choice.checked %} checked{% endif %}> {{ choice.name }}</label>{% endfor %}
+    </div>
+    <button type="submit" class="btn btn-primary btn-sm">Сохранить</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Сменить пароль</h2>
+  {% include "parts/errors.html" with errors=password_form.errors %}
+  <form method="post" action="{% url 'profile' %}" class="form" novalidate>
+    {% csrf_token %}
+    <div class="field-row">
+      <label class="field"><span>Новый пароль</span>
+        <input type="password" name="password" minlength="{{ min_length }}" autocomplete="new-password" required></label>
+      <label class="field"><span>Повторите пароль</span>
+        <input type="password" name="password2" minlength="{{ min_length }}" autocomplete="new-password" required></label>
+    </div>
+    <small class="muted">Не короче {{ min_length }} символов. На других устройствах нужно будет войти заново.</small>
+    <button type="submit" class="btn btn-secondary">Сохранить пароль</button>
+  </form>
+</section>
+{% endblock %}

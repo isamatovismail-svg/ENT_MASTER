@@ -1,0 +1,77 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Админка — {{ title }}{% endblock %}
+
+{% block admin %}
+<section class="page-head">
+  <span class="eyebrow">Вопрос</span>
+  <h1>{{ title }}</h1>
+  <p><a class="link" href="{% url 'admin_questions' %}">← К списку вопросов</a></p>
+</section>
+
+{% if used %}
+<div class="notice notice-info">Этот вопрос уже встречался в попытках учеников ({{ used }}). Изменения будут видны и в разборе старых попыток, а баллы в них не пересчитываются.</div>
+{% endif %}
+
+<div class="card">
+  <p class="field-label">Тип задания</p>
+  <nav class="type-switch" aria-label="Тип задания">{% for link in type_links %}<a class="type-chip{% if link.active %} type-chip-active{% endif %}" href="{{ link.href }}">{{ link.name }}</a>{% endfor %}</nav>
+  <p class="muted small">Смена типа перезагружает форму — несохранённые изменения пропадут.</p>
+</div>
+
+{% include "parts/errors.html" with errors=form.errors %}
+
+<form method="post" action="{{ url }}" class="card admin-form" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="type" value="{{ form.qtype }}">
+  <label class="field"><span>Предмет</span><select name="subject" required>
+    <option value="">— выберите предмет —</option>
+    {% for info in subjects %}<option value="{{ info.code }}"{% if info.code == form.subject %} selected{% endif %}>{{ info.name }}</option>{% endfor %}
+  </select></label>
+  <fieldset class="field-group"><legend>Язык вопроса</legend><div class="check-row">
+    {% for code, name in languages %}<label class="check"><input type="radio" name="language" value="{{ code }}"{% if code == form.language %} checked{% endif %}> {{ name }}</label>{% endfor %}
+  </div>
+    <small class="muted">Ученики с казахским языком обучения получают только казахские вопросы, с русским — только русские.
+      У казахского и русского языка и литературы язык вопроса — язык предмета, иностранный язык — общий.</small></fieldset>
+  <label class="field"><span>Тема спецификации НЦТ</span><select name="topic" required>
+    <option value="">— выберите тему —</option>
+    {% for group in topic_groups %}<optgroup label="{{ group.name }}">{% for item in group.topics %}<option value="{{ item.code }}"{% if group.code == form.subject and item.code == form.topic %} selected{% endif %}>{{ item.code }}. {{ item.name }}</option>{% endfor %}</optgroup>{% endfor %}
+  </select>
+    <small class="muted">Выберите тему из группы выбранного предмета.</small></label>
+  {% if is_context %}
+  <label class="field"><span>Контекст — текст, таблица или данные к заданию</span>
+    <textarea name="context" rows="5" maxlength="{{ text_max }}" required>{{ form.context }}</textarea></label>
+  {% endif %}
+  <label class="field"><span>Текст вопроса</span>
+    <textarea name="text" rows="3" maxlength="{{ text_max }}" required>{{ form.text }}</textarea></label>
+  {% if is_matching %}
+  <fieldset class="admin-fieldset"><legend>Строки слева — что сопоставляем</legend>
+    <p class="muted small">Для каждой строки выберите букву правильного варианта справа.</p>
+    {% for row in form.left_rows %}
+    <div class="option-edit"><span class="letter">{{ row.number }}</span>
+      <input type="text" name="left_{{ row.index }}" value="{{ row.value }}" maxlength="{{ option_max }}" aria-label="Строка {{ row.number }}" placeholder="{{ row.hint }}">
+      <select name="match_{{ row.index }}" aria-label="Правильная буква для строки {{ row.number }}">
+        <option value="">— буква —</option>
+        {% for letter in letters %}<option value="{{ letter }}"{% if letter == row.match %} selected{% endif %}>{{ letter }}</option>{% endfor %}
+      </select></div>
+    {% endfor %}
+  </fieldset>
+  {% endif %}
+  <fieldset class="admin-fieldset">
+    <legend>{% if is_matching %}Варианты справа{% else %}Варианты ответа{% endif %}</legend>
+    <p class="muted small">{{ hint }}</p>
+    <p class="muted small">Пустые варианты в конце не сохраняются. На сайте варианты перемешиваются, поэтому не ссылайтесь на буквы в тексте и объяснении.</p>
+    {% for row in form.option_rows %}
+    <div class="option-edit"><span class="letter">{{ row.letter }}</span>
+      <input type="text" name="opt_{{ row.letter }}" value="{{ row.value }}" maxlength="{{ option_max }}" aria-label="Вариант {{ row.letter }}" placeholder="{{ row.hint }}">
+      {% if not is_matching %}<label class="correct-mark"><input type="{{ input_type }}" name="correct" value="{{ row.letter }}"{% if row.checked %} checked{% endif %}><span>верный</span></label>{% endif %}</div>
+    {% endfor %}
+  </fieldset>
+  <label class="field"><span>Объяснение — почему ответ правильный (2–4 предложения)</span>
+    <textarea name="explanation" rows="4" maxlength="{{ text_max }}" required>{{ form.explanation }}</textarea></label>
+  <div class="test-actions">
+    <a class="btn btn-ghost" href="{% url 'admin_questions' %}">Отмена</a>
+    <button type="submit" class="btn btn-primary">Сохранить вопрос</button>
+  </div>
+</form>
+{% endblock %}

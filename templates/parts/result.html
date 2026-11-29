@@ -1,0 +1,68 @@
+<section class="page-head">
+  <div class="test-title">
+    <span class="subj-icon big" data-mark="{{ row.mark }}" aria-hidden="true"></span>
+    <div>
+      <span class="eyebrow">{{ row.mode }} · {{ row.date }}</span>
+      <h1>{{ row.title }}</h1>
+      <p class="muted">Затрачено времени: {{ duration }}</p>
+    </div>
+  </div>
+</section>
+
+<section class="result-summary">
+  <div class="card score-card">
+    <div class="ring {{ ring }}">
+      <div class="ring-inner"><span class="ring-percent">{{ percent }}%</span></div>
+    </div>
+    <div>
+      <p class="muted">Итоговый балл</p>
+      <p class="score-big">{{ attempt.score }} <span>из {{ attempt.max_score }}</span></p>
+      <p class="cheer">{{ cheer }}</p>
+      {% if is_mock and attempt.max_score < official_max %}
+      <p class="muted small">В этом тесте можно было набрать {{ attempt.max_score }} баллов: банк вопросов неполный. Официальный максимум ЕНТ — {{ official_max }} баллов.</p>
+      {% endif %}
+    </div>
+  </div>
+  <div class="card">
+    <h2>Баллы по предметам</h2>
+    <ul class="strength-list">
+      {% for item in scores %}
+      <li><span class="subj-icon" data-mark="{{ item.code|mark }}" aria-hidden="true"></span><div class="strength-body">
+        <div class="strength-top"><span>{{ item.name }}</span><span class="subject-score"><strong>{{ item.score }}</strong> из {{ item.max_score }}</span></div>
+        <progress max="{{ item.max_score|default:1 }}" value="{{ item.score }}"></progress></div></li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+
+<section class="section">
+  <div class="review-toolbar">
+    <div>
+      <h2>Разбор ответов</h2>
+      <p class="muted">Нажмите на предмет, чтобы раскрыть задания.
+        <span class="legend legend-ok">верно</span>
+        <span class="legend legend-partial">частично</span>
+        <span class="legend legend-wrong">неверно</span></p>
+    </div>
+    <label class="switch"><input type="checkbox" id="only-mistakes"><span class="switch-track"></span>
+      Только ошибки</label>
+  </div>
+  <div class="review-list">
+    {% for part in sections %}
+    <details class="review-section"{% if not is_mock %} open{% endif %}><summary><span class="subj-icon" data-mark="{{ part.score.code|mark }}" aria-hidden="true"></span>
+      <span class="rs-name">{{ part.score.name }}</span>
+      <span class="rs-meta">{{ part.score.score }} из {{ part.score.max_score }} · ошибок: {{ part.mistakes }}</span></summary>
+      <div class="review-items">
+        {% for review in part.reviews %}
+        <article class="review-item review-{{ review.state }}">
+          <header class="question-head"><span class="q-number">Задание {{ review.answer.position }}</span>
+            <span class="badge badge-{{ review.state }}">{{ review.answer.points }} из {{ review.max }} б.</span></header>
+          {% include "parts/review.html" %}
+        </article>
+        {% empty %}
+        <p class="muted">Заданий не было.</p>
+        {% endfor %}
+      </div></details>
+    {% endfor %}
+  </div>
+</section>

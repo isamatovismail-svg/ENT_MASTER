@@ -1,0 +1,27 @@
+<article class="card question" id="q{{ question.answer.position }}">
+  <header class="question-head"><span class="q-number">{{ question.label }}</span><span class="badge">{{ question.type_name }} · {{ question.points }} б.</span></header>
+  {% if question.answer.context %}<div class="q-context">{{ question.answer.context }}</div>{% endif %}
+  <p class="q-text">{{ question.answer.text }}</p>
+  <p class="q-hint">{{ question.hint }}</p>
+  <div class="options">
+    {% if question.kind == "matching" %}
+    <ul class="match-options">{% for option in question.options %}<li><span class="letter">{{ option.letter }}</span>{{ option.text }}</li>{% endfor %}</ul>
+    <div class="match-rows">
+      {% for row in question.rows %}
+      <label class="match-row"><span>{{ row.number }}) {{ row.left }}</span>
+        <select name="{{ row.name }}"{% if not question.allow_skip %} required{% endif %}>
+          <option value="">— выберите —</option>
+          {% for letter in question.letters %}<option value="{{ letter }}"{% if letter == row.current %} selected{% endif %}>{{ letter }}</option>{% endfor %}
+        </select></label>
+      {% endfor %}
+    </div>
+    {% else %}
+    {% for option in question.options %}
+    <label class="option"><input type="{{ question.kind }}" name="{{ question.name }}" value="{{ option.letter }}"{% if option.checked %} checked{% endif %}{% if question.kind == "radio" and not question.allow_skip %} required{% endif %}><span class="letter">{{ option.letter }}</span><span class="option-text">{{ option.text }}</span></label>
+    {% endfor %}
+    {% if question.kind == "radio" and question.allow_skip %}
+    <label class="option option-skip"><input type="radio" name="{{ question.name }}" value=""{% if question.no_answer %} checked{% endif %}><span class="option-text">Без ответа</span></label>
+    {% endif %}
+    {% endif %}
+  </div>
+</article>

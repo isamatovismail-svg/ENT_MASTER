@@ -1,5 +1,3 @@
-"""Резервная копия базы данных SQLite."""
-
 import gzip
 import shutil
 import sqlite3
@@ -11,19 +9,18 @@ from pathlib import Path
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app import config  # noqa: E402
+from root import settings
 
 PREFIX = "ent_master-"
 SUFFIX = ".sqlite3.gz"
 
 
 class BackupError(Exception):
-    """Копия не получилась или повреждена."""
+    pass
 
 
-def make_backup(source: Path = config.DATABASE_PATH, target_dir: Path = config.BACKUP_DIR,
-                keep: int = config.BACKUP_KEEP, now: float | None = None) -> Path:
-    """Создаёт проверенную сжатую копию базы и удаляет старые. Возвращает путь к копии."""
+def make_backup(source=settings.DATABASE_PATH, target_dir=settings.BACKUP_DIR,
+                keep=settings.BACKUP_KEEP, now=None):
     if not source.is_file():
         raise BackupError(f"База {source} не найдена")
     target_dir.mkdir(parents=True, exist_ok=True)
@@ -46,13 +43,11 @@ def make_backup(source: Path = config.DATABASE_PATH, target_dir: Path = config.B
     return packed
 
 
-def list_backups(target_dir: Path = config.BACKUP_DIR) -> list[Path]:
-    """Копии в папке, от старой к новой (дата в имени сортируется как строка)."""
+def list_backups(target_dir=settings.BACKUP_DIR):
     return sorted(target_dir.glob(f"{PREFIX}*{SUFFIX}"))
 
 
-def remove_old(target_dir: Path, keep: int) -> list[Path]:
-    """Оставляет keep последних копий, остальные удаляет. Возвращает удалённые."""
+def remove_old(target_dir, keep):
     backups = list_backups(target_dir)
     old = backups[:-keep] if keep > 0 else []
     for path in old:
@@ -60,8 +55,7 @@ def remove_old(target_dir: Path, keep: int) -> list[Path]:
     return old
 
 
-def main(argv: list[str] | None = None) -> int:
-    """Делает копию (и по --telegram отправляет её). Код возврата 1 — ошибка (systemd покажет сбой)."""
+def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     try:
         path = make_backup()

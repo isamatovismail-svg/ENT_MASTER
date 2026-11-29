@@ -1,0 +1,8 @@
+{% extends "base/base.html" %}
+
+{% block content %}
+<nav class="admin-menu" aria-label="Разделы админки"><span class="admin-badge">Админка</span>
+  {% for item in menu %}<a href="{{ item.href }}" class="admin-tab{% if item.active %} admin-tab-active{% endif %}">{{ item.label }}</a>{% endfor %}
+</nav>
+{% block admin %}{% endblock %}
+{% endblock %}

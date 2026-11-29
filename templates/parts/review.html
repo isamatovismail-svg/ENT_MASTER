@@ -1,0 +1,20 @@
+{% if review.answer.context %}<div class="q-context">{{ review.answer.context }}</div>{% endif %}
+<p class="q-text">{{ review.answer.text }}</p>
+{% if not review.answer.chosen %}<p class="no-answer">Вы не ответили на это задание.</p>{% endif %}
+{% if review.matching %}
+<ul class="match-options">{% for letter, text in review.letters %}<li><span class="letter">{{ letter }}</span>{{ text }}</li>{% endfor %}</ul>
+<div class="match-review">
+  {% for row in review.rows %}
+  <div class="mr-row {% if row.ok %}mr-ok{% else %}mr-wrong{% endif %}"><div class="mr-left">{{ row.number }}) {{ row.left }}</div>
+    <div class="mr-mine"><small>Ваш ответ</small>{% if row.ok %}✓{% else %}✗{% endif %} {{ row.mine }}</div>
+    <div class="mr-right"><small>Правильно</small>✓ {{ row.right }}</div></div>
+  {% endfor %}
+</div>
+{% else %}
+<ul class="review-options">
+  {% for option in review.options %}
+  <li class="ro {{ option.kind }}"><span class="letter">{{ option.letter }}</span><span class="ro-text">{{ option.text }}</span>{% if option.tag %}<span class="ro-tag">{{ option.tag }}</span>{% endif %}</li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% if review.answer.explanation %}<div class="explain"><p class="explain-title">Почему так</p><p>{{ review.answer.explanation }}</p></div>{% endif %}

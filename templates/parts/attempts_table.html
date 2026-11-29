@@ -1,0 +1,9 @@
+<div class="table-wrap"><table class="table"><thead><tr><th>Дата</th><th>Режим</th><th>Предметы</th><th>Баллы</th><th>%</th><th></th></tr></thead><tbody>
+{% for row in rows %}
+<tr><td>{{ row.date }}</td><td>{{ row.mode }}</td>
+  <td><span class="subject-link"><span class="subj-icon" data-mark="{{ row.mark }}" aria-hidden="true"></span> {{ row.what }}</span></td>
+  <td><span class="score-pill {{ row.grade }}"><strong>{{ row.score }}</strong> / {{ row.max }}</span></td>
+  <td>{{ row.percent }}%</td>
+  <td><a class="link" href="{% if person %}{% url 'admin_attempt' person.id row.id %}{% else %}{% url 'result' row.id %}{% endif %}">Разбор →</a></td></tr>
+{% endfor %}
+</tbody></table></div>

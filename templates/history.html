@@ -1,0 +1,20 @@
+{% extends "base/base.html" %}
+
+{% block title %}История попыток{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <span class="eyebrow">История</span>
+    <h1>Мои попытки</h1>
+    <p class="muted">Всего завершено: {{ attempts|length }}</p>
+  </div>
+</section>
+
+{% include "parts/ad.html" %}
+{% if attempts %}
+{% include "parts/attempts_table.html" with rows=attempts %}
+{% else %}
+<div class="card empty">Пока нет завершённых попыток. <a class="link" href="{% url 'mock' %}">Начните пробный ЕНТ</a> или <a class="link" href="{% url 'practice' %}">тренировку</a>.</div>
+{% endif %}
+{% endblock %}

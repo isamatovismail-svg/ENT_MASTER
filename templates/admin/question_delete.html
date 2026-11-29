@@ -1,0 +1,26 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Админка — Удалить вопрос{% endblock %}
+
+{% block admin %}
+<section class="confirm">
+  <div class="card confirm-card">
+    <span class="eyebrow">Банк вопросов</span>
+    <h1>Удалить вопрос #{{ question.id }}?</h1>
+    <p class="subject-link"><span class="subj-icon" data-mark="{{ question.subject|mark }}" aria-hidden="true"></span> {{ question.subject|subject }} · {{ type }}</p>
+    <div class="q-context">{{ question.text }}</div>
+    {% if question.used %}
+    <div class="notice notice-warning">Вопрос встречался в попытках учеников ({{ question.used }}) — он исчезнет из банка и новых тестов, но разбор старых попыток сохранится.</div>
+    {% else %}
+    <div class="notice notice-warning">Вопрос ещё не встречался в попытках — он будет удалён полностью.</div>
+    {% endif %}
+    <div class="confirm-actions">
+      <a class="btn btn-ghost" href="{{ cancel }}">← Отмена</a>
+      <form method="post" action="{% url 'admin_question_delete' question.id %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Да, удалить</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

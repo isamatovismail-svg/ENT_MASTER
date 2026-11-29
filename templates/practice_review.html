@@ -1,0 +1,27 @@
+{% extends "base/base.html" %}
+
+{% block title %}Разбор — {{ label }}{% endblock %}
+
+{% block content %}
+{% include "parts/practice_head.html" %}
+
+<article class="card feedback feedback-{{ review.state }}">
+  <div class="verdict verdict-{{ review.state }}">
+    <span class="verdict-mark" aria-hidden="true">{{ mark }}</span>
+    <div><strong>{{ verdict }}</strong><span>{{ review.answer.points }} из {{ review.max }} б.</span></div>
+  </div>
+  <header class="question-head"><span class="q-number">{{ label }}</span><span class="badge">{{ type_name }} · {{ review.max }} б.</span></header>
+  {% include "parts/review.html" %}
+</article>
+
+<div class="test-actions">
+  {% if attempt.is_finished %}
+  <a class="btn btn-primary btn-lg" href="{% url 'result' attempt.id %}">К итогам →</a>
+  {% elif remaining %}
+  <a class="btn btn-primary btn-lg" href="{% url 'practice_question' attempt.id %}">Следующий вопрос →</a>
+  {% else %}
+  <form method="post" action="{% url 'finish' attempt.id %}">{% csrf_token %}
+    <button type="submit" class="btn btn-primary btn-lg">Посмотреть итог</button></form>
+  {% endif %}
+</div>
+{% endblock %}

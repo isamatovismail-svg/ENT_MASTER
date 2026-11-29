@@ -24,7 +24,7 @@ echo "== Тесты"
 sudo -u "$APP_USER" bash -c "cd $APP_DIR && python3 -m unittest -q"
 
 echo "== Банк вопросов"
-sudo -u "$APP_USER" python3 "$APP_DIR/seed.py"
+sudo -u "$APP_USER" python3 "$APP_DIR/run.py" seed
 
 echo "== Службы"
 cp "$APP_DIR"/server/systemd/ent-master-* /etc/systemd/system/

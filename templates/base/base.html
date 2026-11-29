@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}"{% if theme != "auto" %} data-theme="{{ theme }}"{% endif %}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="{{ color_scheme }}">
+  <title>{% block title %}Подготовка к ЕНТ{% endblock %} — ENT MASTER</title>
+  <link rel="preload" href="/static/fonts/montserrat-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="{% url 'home' %}"><span class="logo-mark">E</span><span>ENT MASTER</span></a>
+      <nav class="nav" aria-label="Главное меню">
+        {% if user %}
+          <a href="{% url 'dashboard' %}">Кабинет</a>
+          <a href="{% url 'mock' %}">Пробный ЕНТ</a>
+          <a href="{% url 'practice' %}">Тренировка</a>
+          <a href="{% url 'history' %}">История</a>
+          <a href="{% url 'profile' %}">Профиль</a>
+          {% if user.is_admin %}<a class="nav-admin" href="{% url 'admin' %}">Админка</a>{% endif %}
+        {% else %}
+          <a href="/#structure">Формат ЕНТ</a>
+          <a href="{% url 'practice' %}">Тренировка</a>
+          <a href="{% url 'register' %}">Регистрация</a>
+        {% endif %}
+      </nav>
+      <div class="header-tools">
+        <nav class="pill lang-switch" aria-label="Тіл / Язык">
+          {% for link in lang_links %}<a class="pill-item lang{% if link.active %} pill-active lang-active{% endif %}" href="{{ link.href }}" hreflang="{{ link.code }}" lang="{{ link.code }}">{{ link.label }}</a>{% endfor %}
+        </nav>
+        <nav class="pill theme-switch" aria-label="Тема оформления">
+          {% for link in theme_links %}<a class="pill-item{% if link.active %} pill-active{% endif %}" href="{{ link.href }}" title="{{ link.label }}" aria-label="{{ link.label }}">{{ link.mark }}</a>{% endfor %}
+        </nav>
+        {% if user %}
+          <form method="post" action="{% url 'logout' %}" class="nav-form">{% csrf_token %}
+            <button type="submit" class="btn btn-ghost btn-sm">Выйти</button>
+          </form>
+        {% else %}
+          <a class="btn btn-dark btn-sm" href="{% url 'login' %}">Войти</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+  <main class="container main">
+    {% if notice %}<div class="notice notice-{{ notice.kind }}">{{ notice.text }}</div>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 ENT MASTER — платформа подготовки к ЕНТ</span>
+      <span>РУС · ҚАЗ · Telegram-бот · без JavaScript</span>
+    </div>
+  </footer>
+</body>
+</html>

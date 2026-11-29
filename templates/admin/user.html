@@ -1,0 +1,51 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Админка — {{ person.name }}{% endblock %}
+
+{% block admin %}
+<section class="page-head">
+  <span class="eyebrow">Пользователь</span>
+  <h1>{{ person.name }} {% if person.is_admin %}<span class="badge badge-partial">админ</span>{% else %}<span class="badge">ученик</span>{% endif %}</h1>
+  <p class="muted">{{ person.login }} · зарегистрирован {{ created }}</p>
+  <p><a class="link" href="{% url 'admin_users' %}">← Все пользователи</a></p>
+</section>
+
+<section class="stat-grid">
+  <article class="stat-card stat-total"><p class="stat-title">Завершённых попыток</p>
+    <p class="stat-value">{{ attempts|length }}</p><p class="stat-note">не завершено: {{ in_progress }}</p></article>
+  <article class="stat-card stat-best"><p class="stat-title">Лучший пробный ЕНТ</p>
+    <p class="stat-value">{{ best }} <span>из {{ max_score }}</span></p></article>
+  <article class="stat-card stat-avg"><p class="stat-title">Средний балл ЕНТ</p>
+    <p class="stat-value">{{ average }} <span>из {{ max_score }}</span></p></article>
+</section>
+
+<section class="card">
+  <h2>Новый пароль</h2>
+  <p class="muted">Если ученик забыл пароль, задайте новый и передайте ему. Все его сессии завершатся.</p>
+  {% include "parts/errors.html" with errors=password_form.errors %}
+  <form method="post" action="{% url 'admin_user_password' person.id %}" class="form" novalidate>
+    {% csrf_token %}
+    <div class="field-row">
+      <label class="field"><span>Новый пароль</span>
+        <input type="password" name="password" minlength="{{ min_length }}" autocomplete="new-password" required></label>
+      <label class="field"><span>Повторите пароль</span>
+        <input type="password" name="password2" minlength="{{ min_length }}" autocomplete="new-password" required></label>
+    </div>
+    <button type="submit" class="btn btn-secondary">Сохранить пароль</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Результаты по предметам</h2>
+  {% include "parts/strengths.html" with items=strengths empty=strengths_empty %}
+</section>
+
+<section class="section">
+  <h2>Попытки</h2>
+  {% if attempts %}
+  {% include "parts/attempts_table.html" with rows=attempts %}
+  {% else %}
+  <div class="card empty">Завершённых попыток пока нет.</div>
+  {% endif %}
+</section>
+{% endblock %}

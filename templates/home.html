@@ -1,0 +1,148 @@
+{% extends "base/base.html" %}
+
+{% block title %}Подготовка к ЕНТ{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <span class="hero-rings" aria-hidden="true"></span>
+  <div class="hero-inner">
+    <div class="hero-text">
+      <span class="sticker">ЕНТ 2026 · ҚАЗ / РУС</span>
+      <h1>Тренируйся сегодня.<br><span class="hl">Сдавай уверенно.</span></h1>
+      <p class="hero-lead">Пробный ЕНТ в официальном формате, {{ subjects_count }} предметов и разбор каждой ошибки.
+        Бесплатно и на твоём языке.</p>
+      <div class="hero-actions">
+        {% if user %}
+        <a class="btn btn-cta btn-xl" href="{% url 'dashboard' %}">Перейти в кабинет →</a>
+        {% else %}
+        <a class="btn btn-cta btn-xl" href="{% url 'register' %}">Попробовать бесплатно →</a>
+        {% endif %}
+        <a class="btn btn-white btn-xl" href="{% url 'practice' %}">Тренировка</a>
+      </div>
+      <ul class="hero-badges">
+        <li>Бесплатно</li>
+        <li>Без рекламы во время теста</li>
+        <li>Объяснение к каждому заданию</li>
+      </ul>
+    </div>
+    <div class="hero-side">
+      <div class="float-card tilt-right">
+        <p class="float-label">Пример результата</p>
+        <p class="float-score">113<span> / {{ max_score }}</span></p>
+        <progress max="{{ max_score }}" value="113">81%</progress>
+      </div>
+      <div class="plan-card tilt-left">
+        <p class="plan-label">Первая тренировка</p>
+        <p class="plan-text">{{ practice_count }} вопросов · ответ и объяснение сразу</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<ul class="big-stats">
+  <li><strong>{{ total_questions }}</strong><span>заданий</span></li>
+  <li><strong>{{ max_score }}</strong><span>баллов максимум</span></li>
+  <li><strong>{{ duration_hours }} ч</strong><span>на весь тест</span></li>
+  <li class="big-stat-dark"><strong>{{ subjects_count }}</strong><span>предметов</span></li>
+</ul>
+
+{% include "parts/ad.html" %}
+
+<section class="section" id="structure">
+  <div class="section-head">
+    <span class="eyebrow">Структура экзамена</span>
+    <h2>Как устроен ЕНТ</h2>
+    <p class="muted">5 предметов: 3 обязательных у всех и 2 профильных, которые вы выбираете парой.</p>
+  </div>
+  <div class="exam-grid">
+    {% for subject in compulsory %}
+    <article class="exam-card"><span class="subj-icon" data-mark="{{ subject.code|mark }}" aria-hidden="true"></span><span class="tag">Обязательный</span>
+      <h3>{{ subject.name }}</h3><p><b>{{ subject.question_count }}</b> заданий · <b>{{ subject.max_score }}</b> баллов</p></article>
+    {% endfor %}
+    {% for number in profile_numbers %}
+    <article class="exam-card exam-card-profile"><span class="subj-icon" data-mark="{{ profile_mark }}" aria-hidden="true"></span><span class="tag">Профильный</span>
+      <h3>Профильный предмет {{ number }}</h3><p><b>{{ profile_questions }}</b> заданий · <b>{{ profile_score }}</b> баллов</p></article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section bento">
+  <div class="bento-head">
+    <h2>Ошибся — разберём. Понял — балл твой.</h2>
+    <p class="muted">Твой ответ, верный ответ и объяснение к каждому заданию.</p>
+  </div>
+  <div class="card bento-wide demo-question">
+    <p class="demo-meta">Математика · 14 из 40</p>
+    <p class="demo-q">2 + 3 · 4 = ?</p>
+    <ul class="demo-options">
+      <li class="demo-bad">A) 20 — твой ответ</li>
+      <li class="demo-ok">B) 14 — верно</li>
+      <li>C) 24</li>
+      <li>D) 10</li>
+    </ul>
+    <p class="muted">Сначала умножение: 3 · 4 = 12, потом 2 + 12 = 14.</p>
+  </div>
+  <div class="bento-blue">
+    <p class="bento-title">Слабые темы видно сразу после теста</p>
+    <ul class="weak-demo">
+      <li><span>Тригонометрия</span><b>42%</b></li>
+      <li><span>Оптика</span><b>51%</b></li>
+    </ul>
+  </div>
+</section>
+
+<section class="section pair-explain">
+  <div class="pair-explain-text">
+    <span class="eyebrow">Важно понять</span>
+    <h2>Что такое профильная пара?</h2>
+    <p>Кроме трёх обязательных предметов, на ЕНТ сдают <b>два профильных</b>. Их нельзя выбрать
+      как угодно — только готовой <b>парой</b> из списка. Пара зависит от специальности, на которую вы
+      хотите поступать: например, для IT — «Математика + Информатика», для медицины — «Биология + Химия».</p>
+    <p>Каждый профильный предмет — это {{ profile_questions }} заданий и {{ profile_score }} баллов:
+      25 заданий с одним ответом, 5 по контексту, 5 на соответствие и 5 с несколькими ответами.
+      Последние два типа стоят по 2 балла (1 балл — если одна ошибка).</p>
+    <p class="muted">Совет: сначала узнайте, какая пара нужна для вашей специальности, и тренируйте именно её.</p>
+  </div>
+  <div class="pair-explain-list">
+    <h3>Все {{ pairs|length }} пар</h3>
+    <ul class="pair-chips">
+      {% for pair in pairs %}
+      <li class="pair-chip"><span class="subj-icon" data-mark="{{ pair.first|mark }}" aria-hidden="true"></span><span>{{ pair.first|subject }}</span><b>+</b><span class="subj-icon" data-mark="{{ pair.second|mark }}" aria-hidden="true"></span><span>{{ pair.second|subject }}</span></li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <span class="eyebrow">Возможности</span>
+    <h2>Всё для подготовки в одном месте</h2>
+  </div>
+  <div class="features">
+    <article class="feature">
+      <h3>Пробный ЕНТ</h3>
+      <p>Три обязательных предмета и профильная пара. Время считает сервер — как на настоящем экзамене.</p>
+    </article>
+    <article class="feature">
+      <h3>Тренировка</h3>
+      <p>По одному вопросу: ответили — и сразу видно, верно ли, и объяснение почему.</p>
+    </article>
+    <article class="feature">
+      <h3>Разбор ошибок</h3>
+      <p>Ваш ответ — красным, правильный — зелёным, плюс короткое понятное объяснение.</p>
+    </article>
+    <article class="feature">
+      <h3>Прогресс</h3>
+      <p>Лучший и средний балл, сильные и слабые предметы — видно, что подтянуть.</p>
+    </article>
+  </div>
+</section>
+
+<section class="dark-band" id="bot">
+  <div>
+    <h2>Тренировка в Telegram</h2>
+    <p>Бот ENT MASTER присылает вопросы с кнопками и сразу показывает разбор. Результаты — в том же аккаунте, что и на сайте.</p>
+  </div>
+  <a class="btn btn-cta btn-xl" href="{% url 'register' %}">Начать подготовку</a>
+</section>
+{% endblock %}

@@ -1,0 +1,7 @@
+<form method="post" action="{% url 'start_practice' %}">{% csrf_token %}
+  <input type="hidden" name="subject" value="{{ subject.code }}">
+  <button type="submit" class="subject-card"{% if not subject.total %} disabled{% endif %}><span class="subj-icon big" data-mark="{{ subject.code|mark }}" aria-hidden="true"></span>
+    <span class="subject-name">{{ subject.name }}</span>
+    <span class="subject-count">{{ subject.total }} заданий в банке</span>
+    <span class="subject-go">Начать →</span></button>
+</form>

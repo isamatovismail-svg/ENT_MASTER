@@ -1,0 +1,31 @@
+{% extends "base/base.html" %}
+
+{% block title %}Тренировка{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <span class="eyebrow">Тренировка</span>
+    <h1>Выберите предмет</h1>
+    <p class="muted">{{ count }} случайных вопросов по одному на странице. Ответили — сразу видно,
+      верно ли, и объяснение почему. В конце — итог.</p>
+  </div>
+</section>
+
+{% if practice %}
+<div class="notice notice-info continue">
+  <div><strong>Незавершённая тренировка:</strong> {{ practice.subjects.0|subject }}.</div>
+  <a class="btn btn-secondary" href="{{ practice_url }}">Продолжить</a>
+</div>
+{% endif %}
+
+<h2 class="group-title">Обязательные</h2>
+<section class="subject-grid">
+  {% for subject in compulsory %}{% include "parts/subject_card.html" %}{% endfor %}
+</section>
+
+<h2 class="group-title">Профильные</h2>
+<section class="subject-grid">
+  {% for subject in profile %}{% include "parts/subject_card.html" %}{% endfor %}
+</section>
+{% endblock %}

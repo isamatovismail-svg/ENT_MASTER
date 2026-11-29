@@ -1,0 +1,43 @@
+{% extends "base/base.html" %}
+
+{% block title %}Регистрация{% endblock %}
+
+{% block content %}
+<section class="auth">
+  <div class="card auth-card">
+    <h1>Регистрация</h1>
+    <p class="muted">Создайте аккаунт, чтобы сохранять результаты и историю попыток. Вход — сразу после регистрации.</p>
+    {% include "parts/errors.html" with errors=form.errors %}
+    <form method="post" action="{% url 'register' %}" class="form" novalidate>{% csrf_token %}
+      <label class="field">
+        <span>Имя</span>
+        <input type="text" name="name" value="{{ form.data.name }}" maxlength="60" autocomplete="name" required>
+      </label>
+      <label class="field">
+        <span>Телефон или почта</span>
+        <input type="text" name="login" value="{{ form.data.login }}" maxlength="254" autocomplete="username"
+               placeholder="8 701 123 45 67" required>
+        <small class="muted">По нему вы будете входить на сайт.</small>
+      </label>
+      <fieldset class="field-group">
+        <legend>Язык обучения</legend>
+        <div class="check-row">
+          {% for choice in languages %}<label class="check"><input type="radio" name="language" value="{{ choice.code }}"{% if choice.checked %} checked{% endif %}> {{ choice.name }}</label>{% endfor %}
+        </div>
+        <small class="muted">На этом языке будут интерфейс и вопросы тестов. Его можно сменить в профиле.</small>
+      </fieldset>
+      <label class="field">
+        <span>Пароль</span>
+        <input type="password" name="password" minlength="{{ min_length }}" autocomplete="new-password" required>
+        <small class="muted">Не короче {{ min_length }} символов.</small>
+      </label>
+      <label class="field">
+        <span>Повторите пароль</span>
+        <input type="password" name="password2" minlength="{{ min_length }}" autocomplete="new-password" required>
+      </label>
+      <button type="submit" class="btn btn-primary btn-block">Зарегистрироваться</button>
+    </form>
+    <p class="auth-switch">Уже есть аккаунт? <a class="link" href="{% url 'login' %}">Войти</a></p>
+  </div>
+</section>
+{% endblock %}

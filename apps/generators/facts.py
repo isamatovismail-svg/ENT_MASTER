@@ -1,0 +1,284 @@
+from dataclasses import dataclass, replace
+
+from apps.generators.common import SkipQuestion, matching, multiple, single
+
+
+PHRASES = {
+    "ru": {"match": "Установите соответствие {title}: 1) {a}; 2) {b}.",
+           "right": "Подходят: ",
+           "describe": "Прочитайте описание и ответьте на вопрос. {who}",
+           "described": "В тексте описан объект «{name}»: {about}.",
+           "about_q": "О ком или о чём идёт речь в описании «{about}»?",
+           "about_ctx": "Описание: {about}.",
+           "about_expl": "Это описание подходит к варианту «{name}»: {about}."},
+    "kk": {"match": "Сәйкестендіріңіз ({title}): 1) {a}; 2) {b}.",
+           "right": "Дұрыс жауаптар: ",
+           "describe": "Сипаттаманы оқып, сұраққа жауап беріңіз. {who}",
+           "described": "Мәтінде «{name}» сипатталған: {about}.",
+           "about_q": "Сипаттама кім немесе не туралы: «{about}»?",
+           "about_ctx": "Сипаттама: {about}.",
+           "about_expl": "Бұл сипаттама «{name}» нұсқасына сәйкес келеді: {about}."},
+    "en": {"match": "Match {title}: 1) {a}; 2) {b}.",
+           "right": "Correct answers: ",
+           "describe": "Read the description and answer the question. {who}",
+           "described": "The text describes “{name}”: {about}.",
+           "about_q": "Who or what is described: “{about}”?",
+           "about_ctx": "Description: {about}.",
+           "about_expl": "This description fits “{name}”: {about}."},
+}
+
+
+@dataclass(frozen=True)
+class Event:
+
+    year: int
+    clause: str
+    noun: str
+    note: str = ""
+    topic: str = ""
+
+
+@dataclass(frozen=True)
+class Fact:
+
+    name: str
+    about: str
+    who: str
+    what: str = ""
+    group: str = ""
+    note: str = ""
+    topic: str = ""
+
+
+def with_topic(question, code):
+    question["topic"] = code
+    return question
+
+
+def set_topics(items, rule):
+    return [item if item.topic else replace(item, topic=rule(item)) for item in items]
+
+
+def _year_options(rng, events, target):
+    others = sorted({e.year for e in events if e.year != target.year},
+                    key=lambda y: abs(y - target.year))[:8]
+    near = [target.year + d for d in (-10, -5, -3, -2, 2, 3, 5, 10)]
+    pool = others[:5] + near
+    rng.shuffle(pool)
+    return [str(y) for y in pool if y != target.year]
+
+
+def event_templates(events):
+
+    def event_to_year(rng):
+        event = rng.choice(events)
+        explanation = f"{event.noun} — {event.year} год."
+        if event.note:
+            explanation += " " + event.note
+        return with_topic(single(rng, f"В каком году {event.clause}?", str(event.year),
+                                 _year_options(rng, events, event), explanation), event.topic)
+
+    def year_to_event(rng):
+        event = rng.choice(events)
+        candidates = [e for e in events if abs(e.year - event.year) >= 3]
+        candidates.sort(key=lambda e: abs(e.year - event.year))
+        wrong_events = rng.sample(candidates[:12], 3)
+        explanation = f"В {event.year} году — {event.noun[0].lower() + event.noun[1:]}." + (
+            f" {event.note}" if event.note else "")
+        explanation += " Остальные события: " + "; ".join(
+            f"{e.noun[0].lower() + e.noun[1:]} — {e.year}" for e in wrong_events) + "."
+        return with_topic(single(rng, f"Какое событие произошло в {event.year} году?", event.noun,
+                                 [e.noun for e in wrong_events], explanation), event.topic)
+
+    def chronology_multiple(rng):
+        index = rng.choice(sorted({(e.year - 1) // 100 for e in events}))
+        inside = [e for e in events if (e.year - 1) // 100 == index]
+        outside = [e for e in events if (e.year - 1) // 100 != index]
+        if not inside or len(outside) < 5:
+            raise SkipQuestion
+        right = rng.sample(inside, min(len(inside), rng.randint(1, 3)))
+        wrong = rng.sample(outside, 6 - len(right))
+        century = _century(index * 100)
+        names = ", ".join(_lower_first(e.noun) for e in sorted(right + wrong, key=lambda e: e.noun))
+        text = f"Какие события произошли в {century} веке? ({names})"
+        explanation = (f"{century} век — это {index * 100 + 1}–{index * 100 + 100} годы. В него попадают: "
+                       + "; ".join(f"{_lower_first(e.noun)} ({e.year})" for e in right) + ".")
+        return with_topic(multiple(rng, text, [e.noun for e in right], [e.noun for e in wrong],
+                                   explanation), right[0].topic)
+
+    def years_matching(rng):
+        picked = rng.sample(events, 4)
+        if len({e.year for e in picked}) < 4:
+            raise SkipQuestion
+        first, second = picked[0], picked[1]
+        text = (f"Установите соответствие между событием и годом: 1) {_lower_first(first.noun)}; "
+                f"2) {_lower_first(second.noun)}.")
+        explanation = f"{first.noun} — {first.year} год. {second.noun} — {second.year} год."
+        return with_topic(matching(rng, text, [(first.noun, str(first.year)), (second.noun, str(second.year))],
+                                   [str(picked[2].year), str(picked[3].year)], explanation), first.topic)
+
+    return [event_to_year, year_to_event], [chronology_multiple], [years_matching]
+
+
+def _lower_first(text):
+    return text[:1].lower() + text[1:]
+
+
+def _century(start):
+    number = start // 100 + 1
+    romans = [(10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I")]
+    result = ""
+    for value, letter in romans:
+        while number >= value:
+            result += letter
+            number -= value
+    return result
+
+
+def fact_templates(facts, titles,
+                   what_phrases=None,
+                   lang="ru"):
+    what_phrases = what_phrases or {}
+
+    def same_group(fact):
+        return [f for f in facts if f.group == fact.group and f.name != fact.name and f.about != fact.about]
+
+    def explain(fact, answer):
+        return f"{fact.name} — {fact.about}." + (f" {fact.note}" if fact.note else "")
+
+    def who(rng):
+        fact = rng.choice(facts)
+        others = same_group(fact)
+        if len(others) < 3:
+            raise SkipQuestion
+        wrong = [f.name for f in rng.sample(others, min(len(others), 6))]
+        return with_topic(single(rng, fact.who, fact.name, wrong, explain(fact, fact.name)), fact.topic)
+
+    def what(rng):
+        fact = rng.choice([f for f in facts if f.what])
+        others = same_group(fact)
+        if len(others) < 3:
+            raise SkipQuestion
+        wrong = [f.about for f in rng.sample(others, min(len(others), 6))]
+        text = what_phrases.get(fact.group, fact.what).format(name=fact.name)
+        return with_topic(single(rng, text, fact.about, wrong, explain(fact, fact.about)), fact.topic)
+
+    def pair_matching(rng):
+        group = rng.choice(sorted(titles))
+        members = [f for f in facts if f.group == group]
+        if len(members) < 4:
+            raise SkipQuestion
+        picked = rng.sample(members, 4)
+        if len({f.about for f in picked}) < 4 or len({f.name for f in picked}) < 4:
+            raise SkipQuestion
+        a, b = picked[0], picked[1]
+        text = PHRASES[lang]["match"].format(title=titles[group], a=a.name, b=b.name)
+        explanation = f"{a.name} — {a.about}. {b.name} — {b.about}."
+        return with_topic(matching(rng, text, [(a.name, a.about), (b.name, b.about)],
+                                   [picked[2].about, picked[3].about], explanation), a.topic)
+
+    templates = [who]
+    if any(f.what for f in facts):
+        templates.append(what)
+    return templates, [pair_matching]
+
+
+@dataclass(frozen=True)
+class Category:
+
+    question: str
+    right: tuple[str, ...]
+    wrong: tuple[str, ...]
+    note: str = ""
+    topic: str = ""
+
+
+def category_templates(categories, lang="ru"):
+
+    def choose_all(rng):
+        cat = rng.choice(categories)
+        right = rng.sample(cat.right, min(len(cat.right), rng.randint(1, 3)))
+        if len(cat.wrong) < 6 - len(right):
+            raise SkipQuestion
+        wrong = rng.sample(cat.wrong, 6 - len(right))
+        names = sorted(right + wrong)
+        text = f"{cat.question}: {', '.join(names)}?"
+        explanation = (cat.note + " " if cat.note else "") + PHRASES[lang]["right"] + ", ".join(sorted(right)) + "."
+        return with_topic(multiple(rng, text, right, wrong, explanation), cat.topic)
+
+    return [choose_all]
+
+
+def context_templates(facts, lang="ru"):
+    usable = [f for f in facts if f.note and f.name.split()[0].lower() not in f.note.lower()]
+
+    def by_description(rng):
+        if not usable:
+            raise SkipQuestion
+        fact = rng.choice(usable)
+        others = [f for f in facts if f.group == fact.group and f.name != fact.name]
+        if len(others) < 3:
+            raise SkipQuestion
+        wrong = [f.name for f in rng.sample(others, min(6, len(others)))]
+        phrases = PHRASES[lang]
+        explanation = phrases["described"].format(name=fact.name, about=fact.about)
+        return with_topic(single(rng, phrases["describe"].format(who=fact.who), fact.name, wrong,
+                                 explanation, context=fact.note), fact.topic)
+
+    describable = [f for f in facts if not f.about.startswith("«") and len(f.about.split()) >= 3]
+
+    def by_about(rng):
+        if not describable:
+            raise SkipQuestion
+        fact = rng.choice(describable)
+        others = [f for f in facts if f.group == fact.group and f.name != fact.name]
+        if len(others) < 3:
+            raise SkipQuestion
+        wrong = [f.name for f in rng.sample(others, min(6, len(others)))]
+        phrases = PHRASES[lang]
+        context = phrases["about_ctx"].format(about=fact.about) + (
+            f" {fact.note}" if fact.note and fact.name.split()[0].lower() not in fact.note.lower() else "")
+        explanation = phrases["about_expl"].format(name=fact.name, about=fact.about)
+        return with_topic(single(rng, phrases["about_q"].format(about=fact.about), fact.name, wrong,
+                                 explanation, context=context), fact.topic)
+
+    return ([by_description] if usable else []) + ([by_about] if describable else [])
+
+
+def event_context_templates(events):
+    usable = [e for e in events if e.note]
+
+    def event_context(rng):
+        if not usable:
+            raise SkipQuestion
+        event = rng.choice(usable)
+        context = f"{event.noun}. {event.note}"
+        return with_topic(single(rng, f"Прочитайте текст. В каком году {event.clause}?", str(event.year),
+                                 _year_options(rng, events, event), f"{event.noun} — {event.year} год.",
+                                 context=context), event.topic)
+
+    return [event_context] if usable else []
+
+
+def build(events=None, facts=None,
+          titles=None, what_phrases=None,
+          categories=None, extra=None,
+          lang="ru"):
+    templates = {"single": [], "context": [], "matching": [], "multiple": []}
+    if events:
+        single_t, multiple_t, matching_t = event_templates(events)
+        templates["single"] += single_t
+        templates["multiple"] += multiple_t
+        templates["matching"] += matching_t
+        templates["context"] += event_context_templates(events)
+    if facts:
+        single_t, matching_t = fact_templates(facts, titles or {}, what_phrases, lang)
+        templates["single"] += single_t
+        if titles:
+            templates["matching"] += matching_t
+        templates["context"] += context_templates(facts, lang)
+    if categories:
+        templates["multiple"] += category_templates(categories, lang)
+    for qtype, functions in (extra or {}).items():
+        templates[qtype] += functions
+    return {qtype: functions for qtype, functions in templates.items() if functions}

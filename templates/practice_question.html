@@ -1,0 +1,22 @@
+{% extends "base/base.html" %}
+
+{% block title %}Тренировка — {{ head.code|subject }}{% endblock %}
+
+{% block content %}
+{% include "parts/practice_head.html" %}
+
+<form method="post" action="{% url 'practice_question' attempt.id %}" class="practice-form">
+  {% csrf_token %}
+  <input type="hidden" name="question" value="{{ question.answer.id }}">
+  {% include "parts/question.html" %}
+  <div class="test-actions">
+    <button type="submit" name="skip" value="1" class="btn btn-ghost" formnovalidate>Пропустить</button>
+    <button type="submit" class="btn btn-primary btn-lg">Проверить ответ ✓</button>
+  </div>
+</form>
+
+<form method="post" action="{% url 'finish' attempt.id %}" class="practice-quit">
+  {% csrf_token %}
+  <button type="submit" class="btn btn-link">Закончить тренировку досрочно</button>
+</form>
+{% endblock %}

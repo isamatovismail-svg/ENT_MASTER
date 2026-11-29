@@ -13,7 +13,6 @@ backups/
 .vscode/
 
 .env
-
 .alert_state.json
 
 PLAN.md
@@ -22,7 +21,4 @@ demo_accounts.py
 *.log
 *.tmp
 .DS_Store
-
-docs-local/
-
 *.deb

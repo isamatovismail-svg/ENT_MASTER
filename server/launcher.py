@@ -1,5 +1,3 @@
-"""Совместный запуск сайта, Telegram-бота и (с --share) туннеля Cloudflare с общим логом."""
-
 import ctypes
 import os
 import re
@@ -11,7 +9,7 @@ import sys
 import threading
 import time
 
-from app import config
+from root import settings
 
 SITE_LABEL = "[САЙТ]"
 BOT_LABEL = "[БОТ] "
@@ -33,8 +31,7 @@ CLOUDFLARED_INSTALL_HINT = (
 _print_lock = threading.Lock()
 
 
-def log(label: str, text: str) -> None:
-    """Печатает строку с меткой; блокировка не даёт строкам процессов перемешаться."""
+def log(label, text):
     with _print_lock:
         print(f"{label} {text}", flush=True)
 
@@ -42,17 +39,17 @@ def log(label: str, text: str) -> None:
 PR_SET_PDEATHSIG = 1
 
 
-def _die_with_parent() -> None:
+def _die_with_parent():
     try:
         ctypes.CDLL(None, use_errno=True).prctl(PR_SET_PDEATHSIG, signal.SIGTERM)
     except (OSError, AttributeError):
         pass
 
 
-def _popen(command: list[str], env: dict[str, str]) -> subprocess.Popen:
+def _popen(command, env):
     return subprocess.Popen(
         command,
-        cwd=config.BASE_DIR,
+        cwd=settings.BASE_DIR,
         env=env,
         stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE,
@@ -66,13 +63,12 @@ def _popen(command: list[str], env: dict[str, str]) -> subprocess.Popen:
     )
 
 
-def start(part: str, label: str, extra_env: dict[str, str] | None = None) -> subprocess.Popen:
-    """Запускает часть проекта (run.py site|bot) и поток, который печатает её вывод с меткой."""
+def start(part, label, extra_env=None):
     env = {**os.environ, "PYTHONUNBUFFERED": "1", "PYTHONIOENCODING": "utf-8",
            "ENT_RUN_CHILD": "1", **(extra_env or {})}
-    process = _popen([sys.executable, "-u", str(config.BASE_DIR / "run.py"), part], env)
+    process = _popen([sys.executable, "-u", str(settings.BASE_DIR / "run.py"), part], env)
 
-    def pump() -> None:
+    def pump():
         with process.stdout:
             for line in process.stdout:
                 log(label, line.rstrip("\n"))
@@ -82,9 +78,8 @@ def start(part: str, label: str, extra_env: dict[str, str] | None = None) -> sub
 
 
 class Tunnel:
-    """Cloudflare Quick Tunnel: cloudflared пробрасывает https://….trycloudflare.com на локальный сайт."""
 
-    def __init__(self, binary: str, local_url: str) -> None:
+    def __init__(self, binary, local_url):
         self.url = ""
         self.ready = threading.Event()
         self.process = _popen(
@@ -93,7 +88,7 @@ class Tunnel:
         )
         threading.Thread(target=self._pump, daemon=True).start()
 
-    def _pump(self) -> None:
+    def _pump(self):
         with self.process.stdout:
             for line in self.process.stdout:
                 line = line.rstrip("\n")
@@ -106,14 +101,12 @@ class Tunnel:
                     log(TUNNEL_LABEL, line)
         self.ready.set()
 
-    def wait(self, timeout: float) -> str:
-        """Публичная ссылка или '' (cloudflared не смог подключиться к Cloudflare)."""
+    def wait(self, timeout):
         self.ready.wait(timeout)
         return self.url if self.process.poll() is None else ""
 
 
-def stop(process: subprocess.Popen, label: str) -> None:
-    """Просит процесс завершиться как по Ctrl+C, при зависании — завершает принудительно."""
+def stop(process, label):
     if process.poll() is not None:
         return
     try:
@@ -127,31 +120,28 @@ def stop(process: subprocess.Popen, label: str) -> None:
         pass
 
 
-def wait_for_site(process: subprocess.Popen) -> bool:
-    """Ждёт, пока сайт начнёт принимать соединения (или процесс упадёт)."""
+def wait_for_site(process):
     deadline = time.monotonic() + SITE_START_TIMEOUT_SECONDS
     while time.monotonic() < deadline:
         if process.poll() is not None:
             return False
         try:
-            with socket.create_connection((config.HOST, config.PORT), timeout=0.5):
+            with socket.create_connection((settings.HOST, settings.PORT), timeout=0.5):
                 return True
         except OSError:
             time.sleep(0.2)
     return False
 
 
-def port_busy() -> bool:
-    """True — на порту сайта уже кто-то слушает (например, сайт запущен в другом терминале)."""
+def port_busy():
     try:
-        with socket.create_connection((config.HOST, config.PORT), timeout=0.5):
+        with socket.create_connection((settings.HOST, settings.PORT), timeout=0.5):
             return True
     except OSError:
         return False
 
 
-def share_banner(url: str) -> str:
-    """Крупная рамка с публичной ссылкой — её видно в потоке логов."""
+def share_banner(url):
     lines = [
         "САЙТ ОТКРЫТ ЧЕРЕЗ ИНТЕРНЕТ — отправьте ссылку учителю:",
         "",
@@ -167,26 +157,25 @@ def share_banner(url: str) -> str:
     return "\n".join(["", border, *body, border, ""])
 
 
-def warn_weak_admin_passwords() -> None:
-    """Предупреждает, если пароль главного администратора угадывается (проверка в фоне)."""
+def warn_weak_admin_passwords():
     try:
-        from app.core import auth, database
+        from apps import auth, models
 
-        database.init_db()
+        models.init_db()
         weak = auth.weak_admin_logins()
     except Exception as error:
         log(RUN_LABEL, f"Не удалось проверить пароли администраторов: {error}")
         return
     for login in weak:
         log(RUN_LABEL, f"⚠ ВНИМАНИЕ: у главного администратора {login} слабый пароль — сайт открыт "
-                       "всему интернету. Смените пароль (Профиль → «Забыли пароль?») или выключите показ.")
+                       "всему интернету. Смените пароль (Профиль → «Сменить пароль») или выключите показ.")
 
 
-def _raise_keyboard_interrupt(signum, frame) -> None:
+def _raise_keyboard_interrupt(signum, frame):
     raise KeyboardInterrupt
 
 
-def _ignore_further_interrupts() -> None:
+def _ignore_further_interrupts():
     while True:
         try:
             signal.signal(signal.SIGINT, signal.SIG_IGN)
@@ -196,8 +185,7 @@ def _ignore_further_interrupts() -> None:
             continue
 
 
-def shutdown(processes: list[tuple[subprocess.Popen, str]]) -> None:
-    """Останавливает все процессы (последний запущенный — первым), даже при повторном Ctrl+C."""
+def shutdown(processes):
     _ignore_further_interrupts()
     for process, label in reversed(processes):
         try:
@@ -206,14 +194,13 @@ def shutdown(processes: list[tuple[subprocess.Popen, str]]) -> None:
             process.kill()
 
 
-def open_tunnel(processes: list[tuple[subprocess.Popen, str]]) -> Tunnel | None:
-    """Открывает Quick Tunnel и ждёт публичную ссылку; None — cloudflared нет или он не подключился."""
+def open_tunnel(processes):
     binary = shutil.which("cloudflared")
     if binary is None:
         log(RUN_LABEL, CLOUDFLARED_INSTALL_HINT)
         return None
     log(RUN_LABEL, "Открываю туннель Cloudflare (до минуты)…")
-    tunnel = Tunnel(binary, config.LOCAL_URL)
+    tunnel = Tunnel(binary, settings.LOCAL_URL)
     processes.append((tunnel.process, TUNNEL_LABEL))
     if not tunnel.wait(TUNNEL_START_TIMEOUT_SECONDS):
         log(RUN_LABEL, "Не удалось открыть туннель (нет интернета или Cloudflare недоступен). "
@@ -222,16 +209,15 @@ def open_tunnel(processes: list[tuple[subprocess.Popen, str]]) -> Tunnel | None:
     return tunnel
 
 
-def run_all(share: bool = False) -> int:
-    """Запускает сайт, бота (если есть токен) и туннель (share); ждёт Ctrl+C и останавливает всё."""
+def run_all(share=False):
     signal.signal(signal.SIGINT, signal.default_int_handler)
     signal.signal(signal.SIGTERM, _raise_keyboard_interrupt)
 
-    processes: list[tuple[subprocess.Popen, str]] = []
-    child_env: dict[str, str] = {}
-    tunnel: Tunnel | None = None
+    processes = []
+    child_env = {}
+    tunnel = None
     if port_busy():
-        log(RUN_LABEL, f"Порт {config.PORT} уже занят — похоже, сайт уже запущен в другом терминале "
+        log(RUN_LABEL, f"Порт {settings.PORT} уже занят — похоже, сайт уже запущен в другом терминале "
                        "(или другой проект на этом порту). Остановите его и запустите снова.")
         return 1
     try:
@@ -245,7 +231,7 @@ def run_all(share: bool = False) -> int:
         processes.append((site, SITE_LABEL))
 
         bot = None
-        if config.TELEGRAM_BOT_TOKEN:
+        if settings.TELEGRAM_BOT_TOKEN:
             bot = start("bot", BOT_LABEL, child_env)
             processes.append((bot, BOT_LABEL))
         else:
@@ -255,7 +241,7 @@ def run_all(share: bool = False) -> int:
                            "впишите токен от @BotFather и перезапустите run.py.")
 
         if wait_for_site(site):
-            log(RUN_LABEL, f"Сайт на этом компьютере: {config.LOCAL_URL}")
+            log(RUN_LABEL, f"Сайт на этом компьютере: {settings.LOCAL_URL}")
             if tunnel is not None:
                 with _print_lock:
                     print(share_banner(tunnel.url), flush=True)

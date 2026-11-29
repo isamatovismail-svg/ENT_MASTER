@@ -1,0 +1,49 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Админка — {{ title }}{% endblock %}
+
+{% block admin %}
+<section class="page-head">
+  <span class="eyebrow">Реклама</span>
+  <h1>{{ title }}</h1>
+  <p><a class="link" href="{% url 'admin_banners' %}">← Все баннеры</a></p>
+</section>
+
+{% include "parts/errors.html" %}
+
+<form method="post" action="{{ url }}" enctype="multipart/form-data" class="card form admin-form" novalidate>
+  {% csrf_token %}
+  <label class="field"><span>Название (подпись к картинке)</span>
+    <input type="text" name="title" value="{{ form.title }}" maxlength="120" required></label>
+  <label class="field"><span>Ссылка рекламодателя</span>
+    <input type="url" name="link_url" value="{{ form.link_url }}" maxlength="500" placeholder="https://example.kz" required></label>
+  <fieldset class="field-group">
+    <legend>Картинка</legend>
+    {% if banner_id %}
+    <p><img class="ad-thumb ad-thumb-big" src="{% url 'ad_image' banner_id %}" alt="текущая картинка"></p>
+    <p class="muted small">Загрузите новый файл, только если хотите заменить картинку.</p>
+    {% endif %}
+    <input type="file" name="image" accept="image/png,image/jpeg,image/gif,image/webp">
+    <small class="muted">PNG, JPEG, GIF или WebP, не больше {{ max_mb }} МБ. Рекомендуемый размер —
+      1200 × 300 px (на телефоне баннер уменьшается).</small>
+  </fieldset>
+  <fieldset class="field-group">
+    <legend>Где показывать</legend>
+    {% for place in places %}<label class="check"><input type="checkbox" name="placements" value="{{ place.code }}"{% if place.checked %} checked{% endif %}> {{ place.name }}</label>{% endfor %}
+  </fieldset>
+  <div class="field-row">
+    <label class="field"><span>Показывать с</span><input type="date" name="starts_on" value="{{ form.starts_on }}" required></label>
+    <label class="field"><span>По (включительно)</span><input type="date" name="ends_on" value="{{ form.ends_on }}" required></label>
+  </div>
+  <label class="check"><input type="checkbox" name="active" value="1"{% if form.active %} checked{% endif %}> Баннер включён</label>
+  <div class="test-actions">
+    <a class="btn btn-ghost" href="{% url 'admin_banners' %}">Отмена</a>
+    <button type="submit" class="btn btn-primary">Сохранить баннер</button>
+  </div>
+</form>
+
+{% if banner_id %}
+<form method="post" action="{% url 'admin_banner_delete' banner_id %}" class="section">{% csrf_token %}
+  <button type="submit" class="btn btn-link">Удалить баннер</button></form>
+{% endif %}
+{% endblock %}

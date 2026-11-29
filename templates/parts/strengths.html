@@ -1,0 +1,12 @@
+{% if items %}
+<ul class="strength-list">
+  {% for item in items %}
+  <li><span class="subj-icon" data-mark="{{ item.subject|mark }}" aria-hidden="true"></span><div class="strength-body">
+    <div class="strength-top"><span>{{ item.name }}{% if item.topic %} <small class="muted">· {{ item.subject|subject }}</small>{% endif %}</span><b>{{ item.percent }}%</b></div>
+    <progress max="100" value="{{ item.percent }}">{{ item.percent }}%</progress>
+    <small class="muted">{% if item.topic %}заданий по теме: {{ item.questions }}{% else %}заданий решено: {{ item.questions }}{% endif %}</small></div></li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="muted small">{{ empty }}</p>
+{% endif %}
