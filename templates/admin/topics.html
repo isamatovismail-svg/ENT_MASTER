@@ -3,7 +3,7 @@
 {% block title %}Админка — Темы НЦТ{% endblock %}
 
 {% block admin %}
-<section class="page-head"><span class="eyebrow">Спецификация НЦТ</span>
+<section class="page-head"><span class="eyebrow"><span class="emo" aria-hidden="true">📚</span>Спецификация НЦТ</span>
   <h1>Темы ЕНТ и покрытие банка</h1>
   <p class="muted">Разделы и темы — из официальных спецификаций НЦТ «для использования с {{ year }} года» (<a class="link" href="{{ source }}">testcenter.kz</a>). НЦТ не указывает, сколько заданий приходится на каждую тему, поэтому здесь показана доля темы в нашем банке. Темы без вопросов выделены — их нужно пополнить (шаблонами генераторов или JSON).</p>
 </section>
@@ -11,7 +11,7 @@
 <div class="table-wrap"><table class="table"><thead><tr><th>Предмет</th>
   <th>Тем с вопросами: русский</th><th>Тем с вопросами: казахский</th><th>Вопросов без темы</th></tr></thead><tbody>
   {% for row in summary %}
-  <tr><td><a class="subject-link" href="/admin/topics?subject={{ row.code }}"><span class="subj-icon" data-mark="{{ row.code|mark }}" aria-hidden="true"></span> {{ row.name }}</a></td>
+  <tr><td><a class="subject-link" href="/admin/topics?subject={{ row.code }}"><span class="sticker sticker-sm {{ row.code|sticker }}" aria-hidden="true">{{ row.code|emoji }}</span> {{ row.name }}</a></td>
     <td>{{ row.ru }} из {{ row.total }} <progress max="{{ row.total }}" value="{{ row.ru }}">{{ row.ru }}</progress></td>
     <td>{{ row.kk }} из {{ row.total }} <progress max="{{ row.total }}" value="{{ row.kk }}">{{ row.kk }}</progress></td>
     <td>{{ row.untagged }}</td></tr>
@@ -19,7 +19,7 @@
 </tbody></table></div>
 
 {% if subject %}
-<section class="section"><h2><span class="subj-icon" data-mark="{{ subject|mark }}" aria-hidden="true"></span> {{ subject|subject }}: темы спецификации</h2>
+<section class="section"><h2><span class="sticker sticker-sm {{ subject|sticker }}" aria-hidden="true">{{ subject|emoji }}</span> {{ subject|subject }}: темы спецификации</h2>
   <div class="table-wrap"><table class="table"><thead><tr><th>№</th><th>Тема</th>
     <th>Русский: вопросов · доля</th><th>Казахский: вопросов · доля</th></tr></thead><tbody>
     {% for row in details %}

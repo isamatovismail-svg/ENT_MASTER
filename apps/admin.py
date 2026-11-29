@@ -17,9 +17,9 @@ BANNER_BADGES = {"показывается": "badge-ok", "запланирова
                  "выключен": "badge-wrong"}
 DUPLICATE_ERROR = ("У этого предмета уже есть вопрос с таким текстом (возможно, удалённый). "
                    "Измените формулировку.")
-MENU = (("/admin", "Обзор", "home"), ("/admin/questions", "Вопросы", "questions"),
-        ("/admin/topics", "Темы НЦТ", "topics"), ("/admin/banners", "Реклама", "banners"),
-        ("/admin/users", "Пользователи", "users"))
+MENU = (("/admin", "Обзор", "home", "📊"), ("/admin/questions", "Вопросы", "questions", "📋"),
+        ("/admin/topics", "Темы НЦТ", "topics", "📚"), ("/admin/banners", "Реклама", "banners", "📣"),
+        ("/admin/users", "Пользователи", "users", "👥"))
 
 
 # ── Помощники ──
@@ -34,7 +34,8 @@ def admin_required(view):
 
 
 def admin_render(request, template, section, context=None, status=200):
-    values = {"menu": [{"href": href, "label": t(label), "active": key == section} for href, label, key in MENU]}
+    values = {"menu": [{"href": href, "label": t(label), "active": key == section, "emoji": emoji}
+                       for href, label, key, emoji in MENU]}
     values.update(context or {})
     return render(request, template, values, status)
 
@@ -78,15 +79,14 @@ def dashboard(request):
     stats = models.site_stats()
     counts = models.question_counts()
     rows = bank_rows(counts)
-    has_avg = stats["avg_percent"] is not None
+    average_mock = round(stats["avg_mock_score"]) if stats["avg_mock_score"] is not None else "—"
+    average_percent = round(stats["avg_percent"]) if stats["avg_percent"] is not None else "—"
     cards = [
-        stat_card(t("Пользователи"), stats["users"], "", t("администраторов: {n}", n=stats["admins"])),
-        stat_card(t("Завершённых попыток"), stats["attempts"], "",
-                  t("пробных: {mocks} · тренировок: {practices}", mocks=stats["mocks"], practices=stats["practices"])),
-        stat_card(t("Средний балл"), round(stats["avg_mock_score"]) if stats["avg_mock_score"] is not None else "—",
-                  t("из {n}", n=settings.MOCK_MAX_SCORE), t("по всем пробным ЕНТ")),
-        stat_card(t("Средний результат"), round(stats["avg_percent"]) if has_avg else "—", "%" if has_avg else "",
-                  t("доля баллов во всех попытках")),
+        stat_card(t("Ученики"), stats["users"], "", t("администраторов: {n}", n=stats["admins"]), "👥"),
+        stat_card(t("Вопросов"), sum(counts.values()), "", t("в банке, норма ЕНТ — 120 на тест"), "❓"),
+        stat_card(t("Пробных ЕНТ"), stats["mocks"], "",
+                  t("средний балл: {score} из {n}", score=average_mock, n=settings.MOCK_MAX_SCORE), "📝"),
+        stat_card(t("Тренировок"), stats["practices"], "", t("средний результат: {n}%", n=average_percent), "🎯"),
     ]
     return admin_render(request, "admin/dashboard.html", "home", {
         "cards": cards, "rows": rows, "total_questions": sum(counts.values()),
@@ -148,7 +148,7 @@ def question_page(request, form, url, title, status=200, used=0):
         query = {"type": qtype, "subject": form.subject} if form.subject else {"type": qtype}
         type_links.append({"href": f"{url}?{urlencode(query)}", "name": settings.QUESTION_TYPE_NAMES[qtype],
                            "active": qtype == form.qtype})
-    topic_groups = [{"name": info.name, "code": code, "topics": topics.topics_for(code)}
+    topic_groups = [{"name": info.name, "code": code, "emoji": info.emoji, "topics": topics.topics_for(code)}
                     for code, info in settings.SUBJECTS.items()]
     return admin_render(request, "admin/question_form.html", "questions", {
         "form": form, "url": url, "title": title, "used": used, "type_links": type_links,

@@ -121,7 +121,7 @@ OPTION_LETTERS = "ABCDEFGH"
 class SubjectInfo:
     code: str
     title: str
-    icon: str
+    emoji: str
     compulsory: bool
     quota: tuple
 
@@ -141,8 +141,8 @@ class SubjectInfo:
 PROFILE_QUOTA = ((SINGLE, 25), (CONTEXT, 5), (MATCHING, 5), (MULTIPLE, 5))
 
 
-def profile_subject(code, title, icon):
-    return SubjectInfo(code, title, icon, False, PROFILE_QUOTA)
+def profile_subject(code, title, emoji):
+    return SubjectInfo(code, title, emoji, False, PROFILE_QUOTA)
 
 
 ALL_SUBJECTS = (

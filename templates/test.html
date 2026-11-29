@@ -10,9 +10,9 @@
 
   <section class="test-head">
     <div class="test-title">
-      <span class="subj-icon big" data-mark="{{ subject|mark }}" aria-hidden="true"></span>
+      <span class="sticker {{ subject|sticker }}" aria-hidden="true">{{ subject|emoji }}</span>
       <div>
-        <span class="eyebrow">Пробный ЕНТ</span>
+        <span class="eyebrow"><span class="emo" aria-hidden="true">📝</span>Пробный ЕНТ</span>
         <h1>{{ subject|subject }}</h1>
         <p class="muted">{{ progress }}</p>
         <progress class="answered-bar" max="{{ total }}" value="{{ answered }}"></progress>
@@ -22,7 +22,7 @@
   </section>
 
   <nav class="tabs" aria-label="Разделы теста">
-    {% for tab in tabs %}<button type="submit" name="goto" value="{{ tab.code }}" class="tab{% if tab.active %} tab-active{% endif %}"{% if tab.active %} aria-current="step"{% endif %}><span class="subj-icon" data-mark="{{ tab.code|mark }}" aria-hidden="true"></span><span>{{ tab.code|subject }}</span><small>{{ tab.answered }}/{{ tab.total }}</small></button>{% endfor %}
+    {% for tab in tabs %}<button type="submit" name="goto" value="{{ tab.code }}" class="tab{% if tab.active %} tab-active{% endif %}"{% if tab.active %} aria-current="step"{% endif %}><span class="sticker sticker-sm {{ tab.code|sticker }}" aria-hidden="true">{{ tab.code|emoji }}</span><span>{{ tab.code|subject }}</span><small>{{ tab.answered }}/{{ tab.total }}</small></button>{% endfor %}
   </nav>
 
   {% if shortage %}<div class="notice notice-warning">{{ shortage }}</div>{% endif %}

@@ -14,15 +14,15 @@
       <a class="logo" href="{% url 'home' %}"><span class="logo-mark">E</span><span>ENT MASTER</span></a>
       <nav class="nav" aria-label="Главное меню">
         {% if user %}
-          <a href="{% url 'dashboard' %}">Кабинет</a>
-          <a href="{% url 'mock' %}">Пробный ЕНТ</a>
-          <a href="{% url 'practice' %}">Тренировка</a>
-          <a href="{% url 'history' %}">История</a>
-          <a href="{% url 'profile' %}">Профиль</a>
-          {% if user.is_admin %}<a class="nav-admin" href="{% url 'admin' %}">Админка</a>{% endif %}
+          <a href="{% url 'dashboard' %}"><span class="emo" aria-hidden="true">🏠</span>Кабинет</a>
+          <a href="{% url 'mock' %}"><span class="emo" aria-hidden="true">📝</span>Пробный ЕНТ</a>
+          <a href="{% url 'practice' %}"><span class="emo" aria-hidden="true">🎯</span>Тренировка</a>
+          <a href="{% url 'history' %}"><span class="emo" aria-hidden="true">📈</span>История</a>
+          <a href="{% url 'profile' %}"><span class="emo" aria-hidden="true">👤</span>Профиль</a>
+          {% if user.is_admin %}<a class="nav-admin" href="{% url 'admin' %}"><span class="emo" aria-hidden="true">🛠️</span>Админка</a>{% endif %}
         {% else %}
-          <a href="/#structure">Формат ЕНТ</a>
-          <a href="{% url 'practice' %}">Тренировка</a>
+          <a href="/#structure"><span class="emo" aria-hidden="true">📋</span>Формат ЕНТ</a>
+          <a href="{% url 'practice' %}"><span class="emo" aria-hidden="true">🎯</span>Тренировка</a>
           <a href="{% url 'register' %}">Регистрация</a>
         {% endif %}
       </nav>
@@ -35,7 +35,7 @@
         </nav>
         {% if user %}
           <form method="post" action="{% url 'logout' %}" class="nav-form">{% csrf_token %}
-            <button type="submit" class="btn btn-ghost btn-sm">Выйти</button>
+            <button type="submit" class="btn btn-ghost btn-sm"><span class="emo" aria-hidden="true">🚪</span>Выйти</button>
           </form>
         {% else %}
           <a class="btn btn-dark btn-sm" href="{% url 'login' %}">Войти</a>

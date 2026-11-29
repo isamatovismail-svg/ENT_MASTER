@@ -4,13 +4,13 @@
 
 {% block content %}
 <section class="page-head">
-  <span class="eyebrow">Профиль</span>
+  <span class="eyebrow"><span class="emo" aria-hidden="true">👤</span>Профиль</span>
   <h1>{{ user.name }}</h1>
   <p class="muted">{{ user.login }}</p>
 </section>
 
 <section class="card">
-  <h2>Язык обучения</h2>
+  <h2><span class="emo" aria-hidden="true">🌐</span>Язык обучения</h2>
   <p class="muted">Язык интерфейса, вопросов тестов и сообщений бота.</p>
   <form method="post" action="{% url 'profile_language' %}" class="inline-form">
     {% csrf_token %}
@@ -22,7 +22,7 @@
 </section>
 
 <section class="card">
-  <h2>Сменить пароль</h2>
+  <h2><span class="emo" aria-hidden="true">🔑</span>Сменить пароль</h2>
   {% include "parts/errors.html" with errors=password_form.errors %}
   <form method="post" action="{% url 'profile' %}" class="form" novalidate>
     {% csrf_token %}

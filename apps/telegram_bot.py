@@ -128,7 +128,7 @@ def letters_text(answer, letters):
 def question_text(answer, total, progress=""):
     subject = settings.SUBJECTS[answer.subject]
     lines = [
-        t("{icon} {subject} · вопрос {n} из {total}", icon=subject.icon, subject=subject.name,
+        t("{icon} {subject} · вопрос {n} из {total}", icon=subject.emoji, subject=subject.name,
           n=answer.position, total=total),
         t("{qtype} · {points} б.", qtype=settings.QUESTION_TYPE_NAMES[answer.qtype], points=ent.max_points(answer.qtype)),
         "",
@@ -319,7 +319,7 @@ class Bot:
                                   done=sum(1 for answer in answers if answer.checked), total=len(answers)),
                                 f"next:{current.id}")])
         counts = models.question_counts(user.language)
-        buttons = [button(f"{subject.icon} {subject.name}", f"subj:{subject.code}")
+        buttons = [button(f"{subject.emoji} {subject.name}", f"subj:{subject.code}")
                    for subject in settings.SUBJECTS.values()
                    if any(counts.get((subject.code, qtype)) for qtype in settings.QUESTION_TYPES)]
         rows += chunks(buttons, 2)
@@ -367,7 +367,7 @@ class Bot:
                         for answer in models.get_answers(finished.id))
         self.send(
             chat_id,
-            t("🏁 Тренировка завершена: {icon} {subject}", icon=subject.icon, subject=subject.name) + "\n\n"
+            t("🏁 Тренировка завершена: {icon} {subject}", icon=subject.emoji, subject=subject.name) + "\n\n"
             + t("Результат: {score} из {max} баллов ({percent}%)", score=finished.score, max=finished.max_score,
                 percent=ent.percent(finished.score, finished.max_score)) + f"\n{marks}\n\n"
             + t("Полный разбор на сайте: {url}", url=f"{settings.SITE_URL}/result/{finished.id}"),
@@ -437,7 +437,7 @@ def results_text(user):
                 what = t("Пробный ЕНТ")
             else:
                 subject = settings.SUBJECTS[attempt.subjects[0]]
-                what = f"{subject.icon} {subject.name}"
+                what = f"{subject.emoji} {subject.name}"
             lines.append(f"• {when} · {what} — {attempt.score}/{attempt.max_score} "
                          f"({ent.percent(attempt.score, attempt.max_score)}%)")
     else:

@@ -1,5 +1,4 @@
 import random
-import re
 from datetime import date, datetime
 from functools import wraps
 from urllib.parse import quote, urlencode
@@ -78,29 +77,17 @@ def grade_class(value):
     return "grade-low"
 
 
-def mark_from_name(name):
-    words = [word for word in re.findall(r"[^\W\d_]+", name) if len(word) > 2]
-    if len(words) == 1:
-        return words[0][:2].capitalize()
-    return "".join(word[0].upper() for word in words[:2])
+def subject_emoji(code):
+    return settings.SUBJECTS[code].emoji if code in settings.SUBJECTS else "📝"
 
 
-def subject_marks():
-    marks = {}
-    for code, subject in settings.SUBJECTS.items():
-        mark = mark_from_name(subject.name)
-        if mark in marks.values():
-            words = [word for word in re.findall(r"[^\W\d_]+", subject.name) if len(word) > 2]
-            mark = words[0][0].upper() + words[-1][:2].capitalize()
-        marks[code] = mark
-    return marks
+def sticker_color(code):
+    subject = settings.SUBJECTS.get(code)
+    return "sticker-yellow" if subject and subject.compulsory else ""
 
 
-def subject_mark(code):
-    return subject_marks().get(code, mark_from_name(str(code)))
-
-
-FILTERS["mark"] = subject_mark
+FILTERS["emoji"] = subject_emoji
+FILTERS["sticker"] = sticker_color
 FILTERS["subject"] = lambda code: settings.SUBJECTS[code].name if code in settings.SUBJECTS else code
 FILTERS["datetime"] = format_datetime
 
@@ -218,9 +205,10 @@ def attempt_url(attempt):
 
 def attempt_row(attempt):
     value = ent.percent(attempt.score, attempt.max_score)
-    mark = subject_mark(attempt.subjects[0]) if attempt.mode == ent.PRACTICE else t("ЕНТ")
+    code = attempt.subjects[0] if attempt.mode == ent.PRACTICE else ""
     return {"id": attempt.id, "title": attempt_title(attempt), "what": attempt_title(attempt).split(": ", 1)[1],
-            "mode": MODE_NAMES[attempt.mode], "mark": mark, "date": format_datetime(attempt.finished_at),
+            "mode": MODE_NAMES[attempt.mode], "code": code, "emoji": subject_emoji(code),
+            "date": format_datetime(attempt.finished_at),
             "score": attempt.score, "max": attempt.max_score, "percent": value, "grade": grade_class(value)}
 
 
@@ -251,7 +239,6 @@ def home(request):
              if index in settings.pairs_for(language)]
     return render(request, "home.html", {
         "compulsory": [settings.SUBJECTS[code] for code in settings.COMPULSORY_CODES],
-        "profile_mark": mark_from_name(t("Профильный предмет")),
         "profile_numbers": [1, 2],
         "pairs": pairs,
         "profile_questions": profile.question_count,
@@ -348,29 +335,29 @@ def finish_telegram_login(request, token, info, action, user_id):
 
 # ── Кабинет ──
 
-def stat_card(title, value, unit, note):
-    return {"title": title, "value": value, "unit": unit, "note": note}
+def stat_card(title, value, unit, note, emoji=""):
+    return {"title": title, "value": value, "unit": unit, "note": note, "emoji": emoji}
 
 
 def stat_cards(attempts, mocks, best, last):
     practices = len(attempts) - len(mocks)
     cards = [
         stat_card(t("Лучший балл"), best.score if best else "—", t("из {n}", n=settings.MOCK_MAX_SCORE),
-                  t("лучший пробный ЕНТ") if best else t("пройдите пробный ЕНТ")),
+                  t("лучший пробный ЕНТ") if best else t("пройдите пробный ЕНТ"), "🏆"),
         stat_card(t("Последний балл"), last.score if last else "—", t("из {n}", n=last.max_score) if last else "",
-                  attempt_title(last) if last else t("здесь появится последний тест")),
+                  attempt_title(last) if last else t("здесь появится последний тест"), "🕒"),
         stat_card(t("Всего попыток"), len(attempts), "",
-                  t("пробных: {mocks} · тренировок: {practices}", mocks=len(mocks), practices=practices)),
+                  t("пробных: {mocks} · тренировок: {practices}", mocks=len(mocks), practices=practices), "📊"),
     ]
     if mocks:
         average = round(sum(attempt.score for attempt in mocks) / len(mocks))
         cards.append(stat_card(t("Средний балл"), average, t("из {n}", n=settings.MOCK_MAX_SCORE),
-                               t("среднее по пробным ЕНТ")))
+                               t("среднее по пробным ЕНТ"), "⭐"))
     elif attempts:
         average = round(sum(ent.percent(a.score, a.max_score) for a in attempts) / len(attempts))
-        cards.append(stat_card(t("Средний балл"), average, "%", t("среднее по тренировкам")))
+        cards.append(stat_card(t("Средний балл"), average, "%", t("среднее по тренировкам"), "⭐"))
     else:
-        cards.append(stat_card(t("Средний балл"), "—", "", t("пока нет попыток")))
+        cards.append(stat_card(t("Средний балл"), "—", "", t("пока нет попыток"), "⭐"))
     return cards
 
 

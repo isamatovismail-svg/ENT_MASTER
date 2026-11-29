@@ -1,8 +1,8 @@
 <section class="page-head">
   <div class="test-title">
-    <span class="subj-icon big" data-mark="{{ row.mark }}" aria-hidden="true"></span>
+    <span class="sticker {{ row.code|sticker }}" aria-hidden="true">{{ row.emoji }}</span>
     <div>
-      <span class="eyebrow">{{ row.mode }} · {{ row.date }}</span>
+      <span class="eyebrow"><span class="emo" aria-hidden="true">📊</span>{{ row.mode }} · {{ row.date }}</span>
       <h1>{{ row.title }}</h1>
       <p class="muted">Затрачено времени: {{ duration }}</p>
     </div>
@@ -24,10 +24,10 @@
     </div>
   </div>
   <div class="card">
-    <h2>Баллы по предметам</h2>
+    <h2><span class="emo" aria-hidden="true">📊</span>Баллы по предметам</h2>
     <ul class="strength-list">
       {% for item in scores %}
-      <li><span class="subj-icon" data-mark="{{ item.code|mark }}" aria-hidden="true"></span><div class="strength-body">
+      <li><span class="sticker sticker-sm {{ item.code|sticker }}" aria-hidden="true">{{ item.code|emoji }}</span><div class="strength-body">
         <div class="strength-top"><span>{{ item.name }}</span><span class="subject-score"><strong>{{ item.score }}</strong> из {{ item.max_score }}</span></div>
         <progress max="{{ item.max_score|default:1 }}" value="{{ item.score }}"></progress></div></li>
       {% endfor %}
@@ -38,7 +38,7 @@
 <section class="section">
   <div class="review-toolbar">
     <div>
-      <h2>Разбор ответов</h2>
+      <h2><span class="emo" aria-hidden="true">🔍</span>Разбор ответов</h2>
       <p class="muted">Нажмите на предмет, чтобы раскрыть задания.
         <span class="legend legend-ok">верно</span>
         <span class="legend legend-partial">частично</span>
@@ -49,7 +49,7 @@
   </div>
   <div class="review-list">
     {% for part in sections %}
-    <details class="review-section"{% if not is_mock %} open{% endif %}><summary><span class="subj-icon" data-mark="{{ part.score.code|mark }}" aria-hidden="true"></span>
+    <details class="review-section"{% if not is_mock %} open{% endif %}><summary><span class="sticker sticker-sm {{ part.score.code|sticker }}" aria-hidden="true">{{ part.score.code|emoji }}</span>
       <span class="rs-name">{{ part.score.name }}</span>
       <span class="rs-meta">{{ part.score.score }} из {{ part.score.max_score }} · ошибок: {{ part.mistakes }}</span></summary>
       <div class="review-items">

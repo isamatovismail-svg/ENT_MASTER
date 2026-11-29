@@ -7,7 +7,7 @@
   <span class="hero-rings" aria-hidden="true"></span>
   <div class="hero-inner">
     <div class="hero-text">
-      <span class="sticker">Личный кабинет</span>
+      <span class="hero-sticker"><span class="emo" aria-hidden="true">🏠</span>Личный кабинет</span>
       <h1>Привет, {{ user.name }}!</h1>
       <p class="hero-lead">Каждая попытка приближает к цели. Вот ваш прогресс.</p>
       <div class="hero-actions">
@@ -21,7 +21,7 @@
         <p class="float-label">Лучший результат</p>
         <p class="float-score">{{ best_score }}<span> / {{ max_score }}</span></p>
         <progress max="{{ max_score }}" value="{{ best_score }}">{{ goal_percent }}%</progress>
-        <p class="float-note">{{ goal_text }}</p>
+        <p class="float-note"><span class="emo" aria-hidden="true">🎯</span>{{ goal_text }}</p>
       </div>
       <div class="plan-card tilt-left">
         <p class="plan-label">Сегодня в плане</p>
@@ -52,11 +52,11 @@
 
 <section class="grid-2">
   <div class="card">
-    <h2>Сильные предметы</h2>
+    <h2><span class="emo" aria-hidden="true">💪</span>Сильные предметы</h2>
     {% include "parts/strengths.html" with items=strong empty=strong_empty %}
   </div>
   <div class="card">
-    <h2>Что подтянуть</h2>
+    <h2><span class="emo" aria-hidden="true">📌</span>Что подтянуть</h2>
     {% include "parts/strengths.html" with items=weak empty=weak_empty %}
     <h3 class="small-head">Слабые темы ЕНТ</h3>
     {% include "parts/strengths.html" with items=weak_topics empty=topics_empty %}
@@ -65,13 +65,13 @@
 
 <section class="card">
   <div class="card-title-row">
-    <h2>Последние попытки</h2>
+    <h2><span class="emo" aria-hidden="true">📈</span>Последние попытки</h2>
     <a class="link" href="{% url 'history' %}">Вся история →</a>
   </div>
   {% if recent %}
   <ul class="recent-list">
     {% for row in recent %}
-    <li><a class="recent-item" href="{% url 'result' row.id %}"><span class="subj-icon" data-mark="{{ row.mark }}" aria-hidden="true"></span>
+    <li><a class="recent-item" href="{% url 'result' row.id %}"><span class="sticker sticker-sm {{ row.code|sticker }}" aria-hidden="true">{{ row.emoji }}</span>
       <span class="recent-text"><b>{{ row.title }}</b><small>{{ row.date }}</small></span>
       <span class="score-pill {{ row.grade }}">{{ row.score }} / {{ row.max }}</span></a></li>
     {% endfor %}

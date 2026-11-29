@@ -7,7 +7,7 @@
   <span class="hero-rings" aria-hidden="true"></span>
   <div class="hero-inner">
     <div class="hero-text">
-      <span class="sticker">ЕНТ 2026 · ҚАЗ / РУС</span>
+      <span class="hero-sticker">ЕНТ 2026 · ҚАЗ / РУС</span>
       <h1>Тренируйся сегодня.<br><span class="hl">Сдавай уверенно.</span></h1>
       <p class="hero-lead">Пробный ЕНТ в официальном формате, {{ subjects_count }} предметов и разбор каждой ошибки.
         Бесплатно и на твоём языке.</p>
@@ -56,11 +56,11 @@
   </div>
   <div class="exam-grid">
     {% for subject in compulsory %}
-    <article class="exam-card"><span class="subj-icon" data-mark="{{ subject.code|mark }}" aria-hidden="true"></span><span class="tag">Обязательный</span>
+    <article class="exam-card"><span class="sticker sticker-sm {{ subject.code|sticker }}" aria-hidden="true">{{ subject.code|emoji }}</span><span class="tag">Обязательный</span>
       <h3>{{ subject.name }}</h3><p><b>{{ subject.question_count }}</b> заданий · <b>{{ subject.max_score }}</b> баллов</p></article>
     {% endfor %}
     {% for number in profile_numbers %}
-    <article class="exam-card exam-card-profile"><span class="subj-icon" data-mark="{{ profile_mark }}" aria-hidden="true"></span><span class="tag">Профильный</span>
+    <article class="exam-card exam-card-profile"><span class="sticker sticker-sm" aria-hidden="true">📚</span><span class="tag">Профильный</span>
       <h3>Профильный предмет {{ number }}</h3><p><b>{{ profile_questions }}</b> заданий · <b>{{ profile_score }}</b> баллов</p></article>
     {% endfor %}
   </div>
@@ -107,7 +107,7 @@
     <h3>Все {{ pairs|length }} пар</h3>
     <ul class="pair-chips">
       {% for pair in pairs %}
-      <li class="pair-chip"><span class="subj-icon" data-mark="{{ pair.first|mark }}" aria-hidden="true"></span><span>{{ pair.first|subject }}</span><b>+</b><span class="subj-icon" data-mark="{{ pair.second|mark }}" aria-hidden="true"></span><span>{{ pair.second|subject }}</span></li>
+      <li class="pair-chip"><span class="sticker sticker-sm {{ pair.first|sticker }}" aria-hidden="true">{{ pair.first|emoji }}</span><span>{{ pair.first|subject }}</span><b>+</b><span class="sticker sticker-sm {{ pair.second|sticker }}" aria-hidden="true">{{ pair.second|emoji }}</span><span>{{ pair.second|subject }}</span></li>
       {% endfor %}
     </ul>
   </div>

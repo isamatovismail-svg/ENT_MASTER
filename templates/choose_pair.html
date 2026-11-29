@@ -5,7 +5,7 @@
 {% block content %}
 <section class="page-head">
   <div>
-    <span class="eyebrow">Пробный ЕНТ</span>
+    <span class="eyebrow"><span class="emo" aria-hidden="true">📝</span>Пробный ЕНТ</span>
     <h1>Выберите пару профильных предметов</h1>
     <p class="muted">Полный тест: {{ total_questions }} заданий, максимум {{ max_score }} баллов, {{ duration_hours }} часа.
       Время пойдёт сразу после нажатия «Начать тест». Во время теста правильные ответы не подсвечиваются —
@@ -24,27 +24,28 @@
 {% endif %}
 
 <section class="card compulsory">
-  <h2>Обязательные предметы</h2>
+  <h2><span class="emo" aria-hidden="true">⭐</span>Обязательные предметы</h2>
   <p class="muted">Входят в каждый вариант. Рядом — сколько заданий есть в банке из нужного количества.</p>
   <ul class="avail-list avail-row">
     {% for row in compulsory %}{% include "parts/availability.html" %}{% endfor %}
   </ul>
 </section>
 
+<h2 class="group-title"><span class="emo" aria-hidden="true">🎓</span>Пары профильных предметов</h2>
 <section class="pair-grid">
   {% for card in cards %}
   <form class="pair-card" method="post" action="{% url 'start_mock' %}">{% csrf_token %}
     <input type="hidden" name="pair" value="{{ card.index }}">
-    <div class="pair-icons">{% for code in card.pair %}<span class="subj-icon big" data-mark="{{ code|mark }}" aria-hidden="true"></span>{% endfor %}</div>
+    <div class="pair-icons"><span class="sticker" aria-hidden="true">{{ card.pair.0|emoji }}</span><span class="pair-plus" aria-hidden="true">+</span><span class="sticker" aria-hidden="true">{{ card.pair.1|emoji }}</span></div>
     <h3>{{ card.title }}</h3>
     <ul class="avail-list">{% for row in card.subjects %}{% include "parts/availability.html" %}{% endfor %}</ul>
-    <p class="pair-facts"><span><b>{{ card.total }}</b> заданий</span><span><b>{{ card.time }}</b></span></p>
+    <p class="pair-facts"><span><span class="emo" aria-hidden="true">📋</span><b>{{ card.total }}</b> заданий</span><span><span class="emo" aria-hidden="true">⏱️</span><b>{{ card.time }}</b></span></p>
     {% if card.complete %}
     <p class="pair-status ok">Полный тест, как на ЕНТ</p>
     {% else %}
     <p class="pair-status warn">В банке пока {{ card.total }} из {{ total_questions }} заданий — тест будет собран из имеющихся.</p>
     {% endif %}
-    <button type="submit" class="btn btn-primary btn-block"{% if in_progress %} disabled{% endif %}>Начать тест</button>
+    <button type="submit" class="btn btn-primary btn-block"{% if in_progress %} disabled{% endif %}><span class="emo" aria-hidden="true">🚀</span>Начать тест</button>
   </form>
   {% endfor %}
 </section>

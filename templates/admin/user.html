@@ -4,7 +4,7 @@
 
 {% block admin %}
 <section class="page-head">
-  <span class="eyebrow">Пользователь</span>
+  <span class="eyebrow"><span class="emo" aria-hidden="true">👤</span>Пользователь</span>
   <h1>{{ person.name }} {% if person.is_admin %}<span class="badge badge-partial">админ</span>{% else %}<span class="badge">ученик</span>{% endif %}</h1>
   <p class="muted">{{ person.login }} · зарегистрирован {{ created }}</p>
   <p><a class="link" href="{% url 'admin_users' %}">← Все пользователи</a></p>

@@ -1,5 +1,5 @@
 <section class="practice-head">
-  <div class="practice-title"><span class="subj-icon big" data-mark="{{ head.code|mark }}" aria-hidden="true"></span><div><span class="eyebrow">Тренировка</span>
+  <div class="practice-title"><span class="sticker {{ head.code|sticker }}" aria-hidden="true">{{ head.code|emoji }}</span><div><span class="eyebrow"><span class="emo" aria-hidden="true">🎯</span>Тренировка</span>
     <h1>{{ head.code|subject }}</h1></div></div>
   <div class="practice-meta"><span>Вопрос <b>{{ head.current }}</b> из {{ head.total }}</span><span>Баллы: <b>{{ head.score }}</b> из {{ head.score_max }}</span></div>
   <ol class="steps" aria-label="Прогресс тренировки">{% for step in head.steps %}<li class="step {{ step.state }}" title="Вопрос {{ step.number }}">{{ step.number }}</li>{% endfor %}</ol>

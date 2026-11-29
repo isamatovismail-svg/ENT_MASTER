@@ -4,7 +4,7 @@
 
 {% block admin %}
 <section class="page-head">
-  <span class="eyebrow">Вопрос</span>
+  <span class="eyebrow"><span class="emo" aria-hidden="true">✏️</span>Вопрос</span>
   <h1>{{ title }}</h1>
   <p><a class="link" href="{% url 'admin_questions' %}">← К списку вопросов</a></p>
 </section>
@@ -26,7 +26,7 @@
   <input type="hidden" name="type" value="{{ form.qtype }}">
   <label class="field"><span>Предмет</span><select name="subject" required>
     <option value="">— выберите предмет —</option>
-    {% for info in subjects %}<option value="{{ info.code }}"{% if info.code == form.subject %} selected{% endif %}>{{ info.name }}</option>{% endfor %}
+    {% for info in subjects %}<option value="{{ info.code }}"{% if info.code == form.subject %} selected{% endif %}>{{ info.emoji }} {{ info.name }}</option>{% endfor %}
   </select></label>
   <fieldset class="field-group"><legend>Язык вопроса</legend><div class="check-row">
     {% for code, name in languages %}<label class="check"><input type="radio" name="language" value="{{ code }}"{% if code == form.language %} checked{% endif %}> {{ name }}</label>{% endfor %}
@@ -35,7 +35,7 @@
       У казахского и русского языка и литературы язык вопроса — язык предмета, иностранный язык — общий.</small></fieldset>
   <label class="field"><span>Тема спецификации НЦТ</span><select name="topic" required>
     <option value="">— выберите тему —</option>
-    {% for group in topic_groups %}<optgroup label="{{ group.name }}">{% for item in group.topics %}<option value="{{ item.code }}"{% if group.code == form.subject and item.code == form.topic %} selected{% endif %}>{{ item.code }}. {{ item.name }}</option>{% endfor %}</optgroup>{% endfor %}
+    {% for group in topic_groups %}<optgroup label="{{ group.emoji }} {{ group.name }}">{% for item in group.topics %}<option value="{{ item.code }}"{% if group.code == form.subject and item.code == form.topic %} selected{% endif %}>{{ item.code }}. {{ item.name }}</option>{% endfor %}</optgroup>{% endfor %}
   </select>
     <small class="muted">Выберите тему из группы выбранного предмета.</small></label>
   {% if is_context %}

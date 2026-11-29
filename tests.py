@@ -1231,7 +1231,8 @@ class AdminPagesTests(ServerTestCase):
             self.assertEqual(status, 400)
             self.assertIn("Выберите тему спецификации НЦТ", html)
         self.assertEqual(models.list_questions(), [])
-        self.assertIn('<optgroup label="Математика">', html)
+        self.assertIn('<optgroup label="📐 Математика">', html)
+        self.assertIn('📐 Математика</option>', html)
 
     def test_edit_search_and_duplicates(self):
         add_questions("math", settings.SINGLE, 2)
@@ -1321,7 +1322,7 @@ class AdminPagesTests(ServerTestCase):
         models.save_answers(attempt_id, {answer.id: answer.correct for answer in models.get_answers(attempt_id)})
         ent.finish_attempt(models.get_attempt(attempt_id, pupil_id))
         html = self.admin.get("/admin")[2]
-        for text in ("Пользователи", "администраторов: 1", "тренировок: 1", "100 <span>%</span>"):
+        for text in ("Ученики", "администраторов: 1", "Тренировок", "средний результат: 100%", "❓", "👥"):
             self.assertIn(text, html)
         self.assertIn("норма ЕНТ", html.split("История Казахстана", 1)[1].split("</tr>", 1)[0])
         math_row = html.split("Математика</a>", 1)[1].split("</tr>", 1)[0]
@@ -1749,6 +1750,55 @@ class LanguageSelectionTests(DatabaseTestCase):
                      "01", "ru")
         models.init_db()
         self.assertEqual([q.language for q in models.list_questions("kazakh_language")], ["kk"])
+
+
+# ── Стикеры ──
+
+class StickerTests(ServerTestCase):
+    seed_bank = True
+
+    def test_every_subject_has_emoji(self):
+        expected = {"kz_history": "🏛️", "math_literacy": "🧮", "reading_literacy": "📖", "math": "📐",
+                    "physics": "⚛️", "informatics": "💻", "geography": "🌍", "biology": "🧬", "chemistry": "🧪",
+                    "world_history": "🗺️", "law": "⚖️", "kazakh_language": "🔤", "kazakh_literature": "📜",
+                    "russian_language": "✍️", "russian_literature": "📚", "foreign_language": "🌐"}
+        self.assertEqual({code: subject.emoji for code, subject in settings.SUBJECTS.items()}, expected)
+
+    def test_practice_and_mock_show_stickers(self):
+        browser = self.student()
+        for path in ("/practice", "/mock"):
+            html = browser.get(path)[2]
+            self.assertIn("📐", html, path)
+            self.assertIn("💻", html, path)
+            self.assertIn('class="sticker sticker-sm sticker-yellow"' if path == "/mock" else
+                          'class="sticker sticker-yellow"', html, path)
+        html = browser.get("/mock")[2]
+        self.assertIn('<span class="pair-plus" aria-hidden="true">+</span>', html)
+        for emoji in ("📋", "⏱️", "🚀", "⭐", "🎓", "🏠", "📝", "🎯", "📈", "👤", "🚪"):
+            self.assertIn(emoji, html)
+        self.assertIn("<b>2 ч 12 мин</b>", html)
+        self.assertEqual(views.format_duration(settings.MOCK_DURATION_MINUTES * 60), "4 ч 00 мин")
+        html = browser.get("/lang/kk?next=/practice")[2]
+        self.assertIn("📐", html)
+        self.assertIn("⭐", html)
+
+    def test_letter_marks_are_gone(self):
+        browser = self.student()
+        for path in ("/", "/dashboard", "/mock", "/practice", "/history", "/profile"):
+            html = browser.get(path)[2]
+            self.assertNotIn("subj-icon", html, path)
+            self.assertNotIn("data-mark", html, path)
+        for path in [*settings.TEMPLATES_DIR.rglob("*.html"), settings.BASE_DIR / "apps" / "views.py"]:
+            text = path.read_text(encoding="utf-8")
+            for word in ("subj-icon", "data-mark", "|mark", "subject_mark"):
+                self.assertNotIn(word, text, path.name)
+        css = (settings.STATIC_DIR / "style.css").read_text(encoding="utf-8")
+        self.assertNotIn(".subj-icon", css)
+        for text in (".sticker {", ".sticker-sm", ".sticker-yellow", "#fff4b8", "#eef0ff",
+                     "--sticker-yellow: rgb(255 214 10 / 0.2)"):
+            self.assertIn(text, css)
+        dark = css[css.index(':root[data-theme="dark"]'):]
+        self.assertIn("--sticker-blue: #1c2350", dark[: dark.index("}")])
 
 
 # ── Тема оформления и дизайн ──

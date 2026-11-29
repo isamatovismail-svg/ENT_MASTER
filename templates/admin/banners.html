@@ -3,10 +3,10 @@
 {% block title %}Админка — Реклама{% endblock %}
 
 {% block admin %}
-<section class="page-head admin-head"><div><span class="eyebrow">Монетизация</span>
+<section class="page-head admin-head"><div><span class="eyebrow"><span class="emo" aria-hidden="true">📣</span>Монетизация</span>
   <h1>Рекламные баннеры</h1>
   <p class="muted">Свои баннеры без JavaScript: картинка и ссылка. Показы считаются при выводе баннера, клики — при переходе. На страницах теста реклама не показывается.</p></div>
-  <a class="btn btn-primary" href="{% url 'admin_banner_new' %}">＋ Добавить баннер</a></section>
+  <a class="btn btn-primary" href="{% url 'admin_banner_new' %}"><span class="emo" aria-hidden="true">➕</span>Добавить баннер</a></section>
 
 {% if rows %}
 <div class="table-wrap"><table class="table"><thead><tr><th></th><th>Баннер</th>

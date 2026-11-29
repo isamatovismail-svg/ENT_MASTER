@@ -5,7 +5,7 @@
 {% block content %}
 <section class="page-head">
   <div>
-    <span class="eyebrow">Тренировка</span>
+    <span class="eyebrow"><span class="emo" aria-hidden="true">🎯</span>Тренировка</span>
     <h1>Выберите предмет</h1>
     <p class="muted">{{ count }} случайных вопросов по одному на странице. Ответили — сразу видно,
       верно ли, и объяснение почему. В конце — итог.</p>
@@ -19,12 +19,12 @@
 </div>
 {% endif %}
 
-<h2 class="group-title">Обязательные</h2>
+<h2 class="group-title"><span class="emo" aria-hidden="true">⭐</span>Обязательные</h2>
 <section class="subject-grid">
   {% for subject in compulsory %}{% include "parts/subject_card.html" %}{% endfor %}
 </section>
 
-<h2 class="group-title">Профильные</h2>
+<h2 class="group-title"><span class="emo" aria-hidden="true">📚</span>Профильные</h2>
 <section class="subject-grid">
   {% for subject in profile %}{% include "parts/subject_card.html" %}{% endfor %}
 </section>

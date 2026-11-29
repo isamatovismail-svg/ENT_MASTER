@@ -4,7 +4,7 @@
 
 {% block admin %}
 <section class="page-head">
-  <span class="eyebrow">Обзор</span>
+  <span class="eyebrow"><span class="emo" aria-hidden="true">📊</span>Обзор</span>
   <h1>Статистика сайта</h1>
 </section>
 
@@ -12,8 +12,8 @@
 
 <section class="card admin-bank">
   <div class="card-title-row">
-    <h2>Банк вопросов: {{ total_questions }}</h2>
-    <a class="btn btn-primary btn-sm" href="{% url 'admin_question_new' %}">＋ Добавить вопрос</a>
+    <h2><span class="emo" aria-hidden="true">❓</span>Банк вопросов: {{ total_questions }}</h2>
+    <a class="btn btn-primary btn-sm" href="{% url 'admin_question_new' %}"><span class="emo" aria-hidden="true">➕</span>Добавить вопрос</a>
   </div>
   <p class="muted">Норма ЕНТ — сколько заданий каждого типа нужно для полного пробного теста.
     Предметов ниже нормы: <strong>{{ below }}</strong>. Такие тесты собираются из имеющихся заданий
@@ -23,7 +23,7 @@
       <thead><tr><th>Предмет</th>{% for name in type_names %}<th>{{ name }}</th>{% endfor %}<th>Всего / норма</th><th>Статус</th></tr></thead>
       <tbody>
         {% for row in rows %}
-        <tr><td><a class="subject-link" href="/admin/questions?subject={{ row.code }}"><span class="subj-icon" data-mark="{{ row.code|mark }}" aria-hidden="true"></span> {{ row.name }}</a></td>
+        <tr><td><a class="subject-link" href="/admin/questions?subject={{ row.code }}"><span class="sticker sticker-sm {{ row.code|sticker }}" aria-hidden="true">{{ row.code|emoji }}</span> {{ row.name }}</a></td>
           {% for cell in row.cells %}{% if cell.need %}<td><span class="badge badge-{% if cell.have >= cell.need %}ok{% else %}warn{% endif %}">{{ cell.have }} / {{ cell.need }}</span></td>{% else %}<td class="muted">{{ cell.have }}</td>{% endif %}{% endfor %}
           <td><strong>{{ row.total }}</strong> / {{ row.norm }}</td>
           <td>{% if row.missing %}<span class="badge badge-warn">меньше нормы</span><small class="status-note">не хватает {{ row.missing }}</small>{% else %}<span class="badge badge-ok">норма ЕНТ</span>{% endif %}</td></tr>

@@ -5,7 +5,7 @@
 {% block content %}
 <section class="confirm">
   <div class="card confirm-card">
-    <span class="eyebrow">Пробный ЕНТ</span>
+    <span class="eyebrow"><span class="emo" aria-hidden="true">📝</span>Пробный ЕНТ</span>
     <h1>Завершить тест?</h1>
     {% include "parts/timer.html" %}
     {% if unanswered %}
@@ -18,7 +18,7 @@
         <thead><tr><th>Предмет</th><th>Отвечено</th></tr></thead>
         <tbody>
           {% for row in rows %}
-          <tr><td><a class="subject-link" href="{% url 'section' attempt.id row.code %}"><span class="subj-icon" data-mark="{{ row.code|mark }}" aria-hidden="true"></span> {{ row.code|subject }}</a></td><td>{{ row.answered }} из {{ row.total }}</td></tr>
+          <tr><td><a class="subject-link" href="{% url 'section' attempt.id row.code %}"><span class="sticker sticker-sm {{ row.code|sticker }}" aria-hidden="true">{{ row.code|emoji }}</span> {{ row.code|subject }}</a></td><td>{{ row.answered }} из {{ row.total }}</td></tr>
           {% endfor %}
         </tbody>
       </table>

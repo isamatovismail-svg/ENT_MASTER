@@ -9,7 +9,7 @@ Telegram-bot: rasmiy formatdagi sinov testi, mashqlar va har bir xatoning tahlil
 kutubxonasi, HTML va CSS** — JavaScript’siz, freymvorklarsiz, `pip install`siz. Kod tuzilishi Django
 loyihalariga o‘xshaydi (`settings` → `urls` → `views` → `templates` / `models`), lekin hammasi o‘zimiz yozgan.
 
-| 16 | 15 529 | 2 | 157 |
+| 16 | 15 529 | 2 | 160 |
 |:---:|:---:|:---:|:---:|
 | fan | savol (rus 8 908, qozoq 5 885, ingliz 736) | til: rus va qozoq | avtomatik test |
 
@@ -206,7 +206,7 @@ Doimiy serverga joylash (Ubuntu, systemd, Caddy orqali HTTPS) — `server/` papk
 ## Testlar
 
 ```bash
-make test                                              # 157 ta test
+make test                                              # 160 ta test
 python3 -m unittest tests.PagesTests.test_full_user_journey
 ```
 
