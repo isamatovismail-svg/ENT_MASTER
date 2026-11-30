@@ -96,7 +96,6 @@ So'ng brauzerda oching: <http://localhost:8000>
 
 ```
 run.py                    sayt + botni ishga tushirish va seed, admin buyruqlari
-Makefile                  qisqa buyruqlar: make run, make seed, make test, make share
 tests.py                  barcha testlar (unittest)
 .env.example              sozlamalar namunasi
 root/settings.py          barcha sozlamalar va ENT formati (fanlar, savollar soni, ballar)

@@ -2517,13 +2517,6 @@ class MultipartTests(unittest.TestCase):
         self.assertEqual(server.parse_multipart("multipart/form-data", b"--x\r\n"), ({}, {}))
 
 
-class MakefileTests(unittest.TestCase):
-    def test_makefile_targets(self):
-        makefile = (settings.BASE_DIR / "Makefile").read_text(encoding="utf-8")
-        for target in ("run:", "share:", "seed:", "test:"):
-            self.assertIn(target, makefile)
-
-
 # ── Стиль кода ──
 
 APP_FILES = sorted(path for path in settings.BASE_DIR.glob("apps/*.py"))
