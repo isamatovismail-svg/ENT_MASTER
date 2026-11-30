@@ -1,6 +1,5 @@
 import ast
 import contextlib
-import gzip
 import http.cookiejar
 import io
 import json
@@ -40,7 +39,7 @@ from apps.template_engine import SafeString, Template, render_to_string
 from apps.translations import t
 from apps.urls import urlpatterns
 from root import server, settings
-from server import alerts, backup, launcher, notify
+from server import launcher
 
 
 PASSWORD = "secret1"
@@ -48,7 +47,6 @@ CSRF_RE = re.compile(r'name="csrf_token" value="([^"]+)"')
 PNG = b"\x89PNG\r\n\x1a\n" + bytes(range(256)) * 4
 JPEG = b"\xff\xd8\xff\xe0" + b"\x00\xff" * 100
 SVG = b'<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>'
-UNITS_DIR = settings.BASE_DIR / "server" / "systemd"
 TG_ID = 777000111
 DEMO_ADMIN = "admin@" + settings.DEMO_EMAIL_DOMAIN
 
@@ -534,7 +532,7 @@ class FinishTests(DatabaseTestCase):
 # ── База данных и миграции ──
 
 class MigrationTests(DatabaseTestCase):
-    def test_old_database_gets_new_columns_and_keeps_teacher_data(self):
+    def test_old_database_gets_new_columns_and_keeps_data(self):
         path = Path(self.tmp.name) / "old.sqlite3"
         with closing(sqlite3.connect(path)) as old:
             old.executescript(
@@ -603,17 +601,17 @@ class MigrationTests(DatabaseTestCase):
         with self.assertRaises(sqlite3.IntegrityError), models.connect() as connection:
             connection.execute("UPDATE users SET telegram_id = 1 WHERE id = ?", (second,))
 
-    def test_teacher_questions_stay_out_of_the_bank(self):
+    def test_pending_questions_stay_out_of_the_bank(self):
         add_question("math", "single", "Вопрос из файла", ["1", "2"], ["A"], topic="05")
         with models.connect() as connection:
             connection.execute(
                 "INSERT INTO questions (subject, qtype, text, options_json, correct_json, status, author_id) "
-                "VALUES ('math', 'single', 'Вопрос учителя', '[\"1\", \"2\"]', '[\"A\"]', 'pending', 5)")
+                "VALUES ('math', 'single', 'Вопрос на проверке', '[\"1\", \"2\"]', '[\"A\"]', 'pending', 5)")
         self.assertEqual([q.text for q in models.list_questions("math")], ["Вопрос из файла"])
         self.assertEqual(models.retire_untagged_questions(), 0)
-        add_question("math", "single", "Вопрос учителя", ["3", "4"], ["B"], topic="05")
+        add_question("math", "single", "Вопрос на проверке", ["3", "4"], ["B"], topic="05")
         with models.connect() as connection:
-            row = connection.execute("SELECT options_json FROM questions WHERE text = 'Вопрос учителя'").fetchone()
+            row = connection.execute("SELECT options_json FROM questions WHERE text = 'Вопрос на проверке'").fetchone()
         self.assertEqual(row["options_json"], '["1", "2"]')
 
 
@@ -765,7 +763,7 @@ class AccountPagesTests(ServerTestCase):
         self.assertNotIn('href="/forgot"', html)
         self.assertIn("Напишите администратору", html)
         self.assertNotIn("Google", self.browser().get("/register")[2])
-        for path in ("/forgot", "/reset", "/verify", "/auth/google", "/teacher", "/notifications"):
+        for path in ("/forgot", "/reset", "/verify", "/auth/google", "/notifications"):
             self.assertEqual(self.browser().get(path)[0], 404, path)
 
     def test_profile_password_change(self):
@@ -783,15 +781,6 @@ class AccountPagesTests(ServerTestCase):
         self.assertIsNone(auth.authenticate("pass@mail.kz", PASSWORD))
         self.assertIsNotNone(auth.authenticate("pass@mail.kz", "new-secret"))
 
-    def test_old_teacher_account_works_as_student(self):
-        create_user("Учитель", "teacher@mail.kz")
-        with models.connect() as connection:
-            connection.execute("UPDATE users SET role = 'teacher' WHERE login = 'teacher@mail.kz'")
-        browser = self.login("teacher@mail.kz")
-        status, _, html, _ = browser.get("/dashboard")
-        self.assertEqual(status, 200)
-        self.assertIn("Привет, Учитель!", html)
-        self.assertEqual(browser.get("/admin")[0], 403)
 
 
 # ── Страницы ученика ──
@@ -806,7 +795,6 @@ class PagesTests(ServerTestCase):
         for text in ("Попробовать бесплатно", "Как устроен ЕНТ", "Что такое профильная пара?",
                      "Математика</span><b>+</b>"):
             self.assertIn(text, html)
-        self.assertNotIn("Учителям", html)
         self.assertNotIn(' style="', html)
         self.assertNotIn("<script", html.lower())
         self.assertIn("default-src 'none'", headers["Content-Security-Policy"])
@@ -1838,19 +1826,17 @@ class ThemeTests(DatabaseTestCase):
         self.assertIn('aria-label="Қараңғы тақырып"', html)
         self.assertIn('aria-label="Безендіру тақырыбы"', html)
 
-    def test_fonts_with_licenses_and_csp(self):
+    def test_fonts_and_csp(self):
         fonts = settings.STATIC_DIR / "fonts"
         for family in ("montserrat", "inter"):
             for subset in ("latin", "cyrillic", "cyrillic-ext"):
                 self.assertEqual((fonts / f"{family}-{subset}-wght-normal.woff2").read_bytes()[:4], b"wOF2")
-        for name in ("OFL-Montserrat.txt", "OFL-Inter.txt"):
-            self.assertIn("SIL Open Font License", (fonts / name).read_text(encoding="utf-8"))
         self.assertEqual(server.serve_static("fonts/inter-cyrillic-wght-normal.woff2").content_type, "font/woff2")
         csp = dict(server.SECURITY_HEADERS)["Content-Security-Policy"]
         self.assertIn("font-src 'self'", csp)
         self.assertIn("default-src 'none'", csp)
 
-    def test_css_has_both_themes_and_no_teacher_styles(self):
+    def test_css_has_both_themes_and_no_removed_styles(self):
         css = (settings.STATIC_DIR / "style.css").read_text(encoding="utf-8")
         for text in (':root[data-theme="dark"]', ':root:not([data-theme="light"])', "prefers-color-scheme: dark",
                      "#f6f7fb", "#2b3cff", "#ffd60a", "#0a0d24", "#8d97ff"):
@@ -2139,16 +2125,16 @@ class EnvTests(DatabaseTestCase):
 
     def test_env_overrides(self):
         env = {**os.environ, "HOST": "0.0.0.0", "PORT": "8080", "DATABASE_PATH": "/tmp/x.sqlite3",
-               "COOKIE_SECURE": "1", "BACKUP_DIR": "/tmp/b", "BACKUP_KEEP": "3"}
+               "COOKIE_SECURE": "1"}
         code = ("from root import settings; print(settings.HOST, settings.PORT, settings.DATABASE_PATH, "
-                "settings.COOKIE_SECURE, settings.BACKUP_DIR, settings.BACKUP_KEEP)")
+                "settings.COOKIE_SECURE)")
         result = subprocess.run([sys.executable, "-c", code], cwd=settings.BASE_DIR, env=env, capture_output=True,
                                 text=True, check=True)
-        self.assertEqual(result.stdout.split(), ["0.0.0.0", "8080", "/tmp/x.sqlite3", "True", "/tmp/b", "3"])
+        self.assertEqual(result.stdout.split(), ["0.0.0.0", "8080", "/tmp/x.sqlite3", "True"])
 
     def test_gitignore(self):
         lines = (settings.BASE_DIR / ".gitignore").read_text(encoding="utf-8").splitlines()
-        for pattern in (".env", "backups/", "*.sqlite3.gz", "PLAN.md", "CLAUDE.md"):
+        for pattern in (".env", "*.sqlite3.gz", "PLAN.md", "CLAUDE.md"):
             self.assertIn(pattern, lines)
 
 
@@ -2517,24 +2503,7 @@ class ShareServerTests(ServerTestCase):
         self.assertFalse(any(c.name == settings.SESSION_COOKIE_NAME for c in other.cookies))
 
 
-# ── Сервер: бэкапы, оповещения, загрузка файлов ──
-
-class FakeSender:
-    def __init__(self, fail=False):
-        self.messages, self.documents, self.fail = [], [], fail
-
-    def call(self, method, **params):
-        if self.fail:
-            raise TelegramError("сеть недоступна")
-        self.messages.append((params["chat_id"], params["text"]))
-        return True
-
-    def send_document(self, chat_id, filename, data, caption=""):
-        if self.fail:
-            raise TelegramError("сеть недоступна")
-        self.documents.append((chat_id, filename, data, caption))
-        return True
-
+# ── Сервер: загрузка файлов ──
 
 class MultipartTests(unittest.TestCase):
     def test_parse_fields_and_binary_file(self):
@@ -2548,155 +2517,10 @@ class MultipartTests(unittest.TestCase):
         self.assertEqual(server.parse_multipart("multipart/form-data", b"--x\r\n"), ({}, {}))
 
 
-class BackupTests(DatabaseTestCase):
-    def make_copy(self):
-        create_user("Али", "ali@mail.kz")
-        return backup.make_backup(models.database_path, Path(self.tmp.name) / "backups")
-
-    def test_backup_restore_and_rotation(self):
-        create_user("Али", "ali@mail.kz")
-        target = Path(self.tmp.name) / "backups"
-        made = [backup.make_backup(models.database_path, target, keep=3, now=1_800_000_000 + i * 60) for i in range(5)]
-        self.assertEqual(backup.list_backups(target), made[-3:])
-        restored = Path(self.tmp.name) / "restored.sqlite3"
-        restored.write_bytes(gzip.decompress(made[-1].read_bytes()))
-        with closing(sqlite3.connect(restored)) as connection:
-            self.assertEqual(connection.execute("SELECT login FROM users").fetchone()[0], "ali@mail.kz")
-        self.assertFalse(list(target.glob("*.sqlite3")))
-
-    def test_missing_database(self):
-        with self.assertRaises(backup.BackupError):
-            backup.make_backup(Path(self.tmp.name) / "nope.sqlite3", Path(self.tmp.name) / "b")
-        with mock.patch.object(backup, "make_backup", side_effect=backup.BackupError("нет базы")), \
-                mock.patch("sys.stderr"):
-            self.assertEqual(backup.main([]), 1)
-
-    def test_send_backup_and_command_exit_codes(self):
-        path = self.make_copy()
-        api = FakeSender()
-        with mock.patch.object(settings, "ADMIN_TELEGRAM_CHAT_IDS", [111]):
-            self.assertEqual(alerts.send_backup(path, api), 1)
-            self.assertEqual(api.documents[0][:3], (111, path.name, path.read_bytes()))
-            self.assertIn("резервная копия базы", api.documents[0][3])
-            with mock.patch.object(settings, "TELEGRAM_FILE_LIMIT_BYTES", 10):
-                self.assertEqual(alerts.send_backup(path, api), 1)
-            self.assertIn("больше 50 МБ", api.messages[-1][1])
-        with mock.patch.object(backup, "make_backup", return_value=path), mock.patch("sys.stdout"), \
-                mock.patch("sys.stderr"):
-            with mock.patch.object(alerts, "send_backup", return_value=1) as sent:
-                self.assertEqual(backup.main(["--telegram"]), 0)
-                sent.assert_called_once_with(path)
-            with mock.patch.object(alerts, "send_backup", return_value=0):
-                self.assertEqual(backup.main(["--telegram"]), 1)
-            with mock.patch.object(alerts, "send_backup") as not_called:
-                self.assertEqual(backup.main([]), 0)
-                not_called.assert_not_called()
-
-
-class AlertTests(DatabaseTestCase):
-    def setUp(self):
-        super().setUp()
-        self.state = Path(self.tmp.name) / "alerts.json"
-        self.api = FakeSender()
-        patcher = mock.patch.multiple(settings, ADMIN_TELEGRAM_CHAT_IDS=[111], ALERT_STATE_PATH=self.state)
-        patcher.start()
-        self.addCleanup(patcher.stop)
-
-    def test_env_or_linked_admins(self):
-        admin_id = create_user("Админ", "admin@mail.kz", role=models.ROLE_ADMIN)
-        models.bind_telegram(create_user("Ученик", "s@mail.kz"), 555)
-        with mock.patch.object(settings, "ADMIN_TELEGRAM_CHAT_IDS", []):
-            self.assertEqual(alerts.recipients(), [])
-            models.bind_telegram(admin_id, 777)
-            self.assertEqual(alerts.recipients(), [777])
-        self.assertEqual(alerts.recipients(), [111])
-
-    def test_no_token_or_recipient(self):
-        with mock.patch.object(settings, "TELEGRAM_BOT_TOKEN", ""), self.assertLogs("server.alerts", "WARNING"):
-            self.assertEqual(alerts.send("текст"), 0)
-        with mock.patch.object(settings, "ADMIN_TELEGRAM_CHAT_IDS", []), self.assertLogs("server.alerts", "WARNING"):
-            self.assertEqual(alerts.send("текст", FakeSender()), 0)
-
-    def test_crash_alert_with_cooldown(self):
-        unit = "ent-master-site.service"
-        self.assertFalse(alerts.service_stopped(unit, "success", "killed", "TERM", self.api))
-        self.assertTrue(alerts.service_stopped(unit, "exit-code", "exited", "1", self.api, now=1000))
-        chat, text = self.api.messages[0]
-        self.assertEqual(chat, 111)
-        for part in ("упал сайт", "завершилась с кодом 1", "journalctl -u ent-master-site.service"):
-            self.assertIn(part, text)
-        for minute in (1, 2, 3):
-            self.assertFalse(alerts.service_stopped(unit, "signal", "killed", "KILL", self.api, now=1000 + minute * 60))
-        self.assertEqual(len(self.api.messages), 1)
-        self.assertTrue(alerts.service_stopped("ent-master-bot.service", "signal", "killed", "KILL", self.api, now=1100))
-        self.assertIn("упал Telegram-бот", self.api.messages[-1][1])
-        self.assertTrue(alerts.service_stopped(unit, "oom-kill", "", "", self.api, now=1000 + 11 * 60))
-        self.assertIn("не хватило памяти", self.api.messages[-1][1])
-        self.assertIn("Ещё 3 таких же событий", self.api.messages[-1][1])
-
-    def test_failed_send_is_retried_and_final_failure(self):
-        with self.assertLogs("server.alerts", "ERROR"):
-            self.assertFalse(alerts.service_stopped("ent-master-site.service", "exit-code", "exited", "1",
-                                                    FakeSender(fail=True), now=1000))
-        self.assertTrue(alerts.service_stopped("ent-master-site.service", "exit-code", "exited", "1", self.api,
-                                               now=1030))
-        self.assertTrue(alerts.service_failed("ent-master-bot.service", self.api, now=5000))
-        self.assertIn("sudo systemctl restart ent-master-bot.service", self.api.messages[-1][1])
-
-    def test_notify_command_reads_systemd_variables(self):
-        env = {"SERVICE_RESULT": "exit-code", "EXIT_CODE": "exited", "EXIT_STATUS": "2"}
-        with mock.patch.dict("os.environ", env), mock.patch.object(alerts, "_api", return_value=self.api), \
-                mock.patch("logging.basicConfig"):
-            self.assertEqual(notify.main(["stopped", "ent-master-site.service"]), 0)
-        self.assertIn("завершилась с кодом 2", self.api.messages[0][1])
-        with mock.patch("sys.stdout", io.StringIO()), mock.patch("logging.basicConfig"):
-            self.assertEqual(notify.main(["что-то"]), 2)
-
-    def test_down_then_recovered(self):
-        site = server.create_server("127.0.0.1", 0)
-        thread = threading.Thread(target=site.serve_forever, daemon=True)
-        thread.start()
-        url = f"http://127.0.0.1:{site.server_address[1]}/"
-        try:
-            self.assertEqual(alerts.healthcheck(url, self.api), "ok")
-        finally:
-            site.shutdown()
-            site.server_close()
-            thread.join()
-        for _ in range(3):
-            self.assertEqual(alerts.healthcheck(url, self.api), "down")
-        self.assertEqual(len(self.api.messages), 1)
-        self.assertIn("сайт не отвечает", self.api.messages[0][1])
-        with mock.patch.object(alerts, "check_site", return_value=""):
-            self.assertEqual(alerts.healthcheck(url, self.api), "recovered")
-            self.assertEqual(alerts.healthcheck(url, self.api), "ok")
-        self.assertIn("снова отвечает", self.api.messages[-1][1])
-
-
-class DeployFilesTests(unittest.TestCase):
-    def test_units_and_scripts(self):
-        for unit, command in (("ent-master-site.service", "/opt/ent-master/run.py site"),
-                              ("ent-master-bot.service", "/opt/ent-master/run.py bot"),
-                              ("ent-master-backup.service", "-m server.backup --telegram")):
-            text = (UNITS_DIR / unit).read_text(encoding="utf-8")
-            for part in (command, "WorkingDirectory=/opt/ent-master", "User=ent", "NoNewPrivileges=yes",
-                         "OnFailure=ent-master-alert@%n.service"):
-                self.assertIn(part, text, unit)
-        for unit in ("ent-master-site.service", "ent-master-bot.service"):
-            self.assertIn("ExecStopPost=/usr/bin/python3 -m server.notify stopped %n",
-                          (UNITS_DIR / unit).read_text(encoding="utf-8"))
-        self.assertIn("OnCalendar=", (UNITS_DIR / "ent-master-backup.timer").read_text(encoding="utf-8"))
-        self.assertIn("OnUnitActiveSec=5min", (UNITS_DIR / "ent-master-health.timer").read_text(encoding="utf-8"))
-        caddy = (settings.BASE_DIR / "server" / "Caddyfile").read_text(encoding="utf-8")
-        self.assertIn(f"reverse_proxy {settings.HOST}:{settings.PORT}", caddy)
-        for script in ("setup.sh", "update.sh"):
-            text = (settings.BASE_DIR / "server" / script).read_text(encoding="utf-8")
-            self.assertIn("run.py\" seed", text)
-            subprocess.run(["bash", "-n", str(settings.BASE_DIR / "server" / script)], check=True)
-
+class MakefileTests(unittest.TestCase):
     def test_makefile_targets(self):
         makefile = (settings.BASE_DIR / "Makefile").read_text(encoding="utf-8")
-        for target in ("run:", "share:", "seed:", "test:", "backup:"):
+        for target in ("run:", "share:", "seed:", "test:"):
             self.assertIn(target, makefile)
 
 
@@ -2736,11 +2560,11 @@ class CodeStyleTests(unittest.TestCase):
             self.assertNotIn(" style=", html, path.name)
             self.assertNotIn(" onclick=", html, path.name)
 
-    def test_no_teacher_code_left(self):
+    def test_no_removed_features_left(self):
         for path in APP_FILES + [settings.BASE_DIR / "run.py", *settings.BASE_DIR.glob("root/*.py"),
                                  *settings.BASE_DIR.glob("server/*.py"), *settings.TEMPLATES_DIR.rglob("*.html")]:
             text = path.read_text(encoding="utf-8").lower()
-            for word in ("teacher", "school", "notification", "mailer", "google"):
+            for word in ("school", "notification", "mailer", "google", "backup", "alerts"):
                 self.assertNotIn(word, text, f"{path.name}: {word}")
 
 

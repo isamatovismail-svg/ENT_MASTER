@@ -16,8 +16,5 @@ seed:
 test:
 	python3 -m unittest tests
 
-backup:
-	python3 -m server.backup
-
 admin:
 	python3 run.py admin $(login)

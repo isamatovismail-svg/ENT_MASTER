@@ -7,13 +7,11 @@ __pycache__/
 *.sqlite3-journal
 *.sqlite3.gz
 *.db
-backups/
 
 .idea/
 .vscode/
 
 .env
-.alert_state.json
 
 PLAN.md
 CLAUDE.md

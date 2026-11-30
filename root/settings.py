@@ -48,8 +48,6 @@ HOST = env("HOST", "127.0.0.1")
 PORT = int(env("PORT", "8000"))
 DATABASE_PATH = Path(env("DATABASE_PATH", str(BASE_DIR / "ent_master.sqlite3")))
 COOKIE_SECURE = env("COOKIE_SECURE") == "1"
-BACKUP_DIR = Path(env("BACKUP_DIR", str(Path.home() / "ent_master_backups")))
-BACKUP_KEEP = int(env("BACKUP_KEEP", "14"))
 LOCAL_HOSTS = ("127.0.0.1", "localhost", "0.0.0.0", "::", "::1")
 LOCAL_URL = f"http://localhost:{PORT}" if HOST in LOCAL_HOSTS else f"http://{HOST}:{PORT}"
 SITE_URL = env("SITE_URL", f"http://localhost:{PORT}").rstrip("/")
@@ -73,17 +71,11 @@ PASSWORD_MIN_LENGTH = 6
 NAME_MAX_LENGTH = 60
 
 
-# ── Telegram и оповещения ──
+# ── Telegram ──
 
 TELEGRAM_BOT_TOKEN = env("TELEGRAM_BOT_TOKEN")
 TELEGRAM_LOGIN_TOKEN_MINUTES = 10
 TELEGRAM_POLL_TIMEOUT = 30
-TELEGRAM_FILE_LIMIT_BYTES = 50 * 1024 * 1024
-ADMIN_TELEGRAM_CHAT_IDS = [int(x) for x in env("ADMIN_TELEGRAM_CHAT_ID").replace(" ", "").split(",")
-                           if x.lstrip("-").isdigit()]
-HEALTHCHECK_URL = env("HEALTHCHECK_URL", f"http://{HOST}:{PORT}/")
-ALERT_STATE_PATH = Path(env("ALERT_STATE_PATH", str(BASE_DIR / ".alert_state.json")))
-ALERT_COOLDOWN_SECONDS = 10 * 60
 
 
 # ── Реклама ──
